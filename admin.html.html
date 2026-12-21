@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Hub! | Panel de Administración</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070914; --card: #0f1428; --border: #1e2749;
+      --cyan: #00f2fe; --violet: #8a2be2; --danger: #ff4d6d;
+      --text: #f3f6ff; --muted: #98a2c3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 18px;
+    }
+    h1, h2 { margin-bottom: 12px; }
+    h1 span { color: var(--cyan); }
+    .login-box { max-width: 420px; margin: 80px auto; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: #0a0e1f; border: 1px solid var(--border);
+      color: var(--text); border-radius: 9px; padding: 10px 12px; font-size: .92rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .media-grid {
+      display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; margin-top: 8px;
+    }
+    @media (max-width: 720px) { .media-grid { grid-template-columns: 1fr; } }
+    .preview-box {
+      background: #0a0e1f; border: 1px dashed var(--border); border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .preview-frame {
+      width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
+      background: #141a35; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: .82rem; text-align: center;
+    }
+    .preview-frame.logo-frame { width: 88px; height: 88px; aspect-ratio: 1 / 1; margin: 0 auto; }
+    .preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914;
+      margin-top: 12px;
+    }
+    .btn-sec { background: #1a2142; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: .8rem; margin-top: 0; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .msg { font-size: .88rem; margin-top: 10px; color: var(--cyan); min-height: 20px; }
+    .msg.err { color: var(--danger); }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      border-top: 1px solid var(--border); padding: 12px 0;
+    }
+    .item-left { display: flex; align-items: center; gap: 12px; }
+    .item-thumb {
+      width: 72px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
+      background: #141a35; border: 1px solid var(--border);
+    }
+    .item-info small { color: var(--muted); display: block; }
+    .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .editing-pill {
+      display: inline-block; font-size: .78rem; font-weight: 700; color: #070914;
+      background: var(--cyan); padding: 3px 9px; border-radius: 999px; margin-left: 8px;
+      vertical-align: middle;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginView" class="card login-box">
+      <h1>Play <span>Hub!</span> Admin</h1>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:12px;">Inicia sesión con tu correo autorizado.</p>
+      <form id="loginForm">
+        <label for="email">Correo</label>
+        <input id="email" type="email" required placeholder="tu@correo.com" />
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" required placeholder="••••••••" />
+        <button class="btn" style="width:100%;" type="submit">Entrar al panel</button>
+      </form>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>Panel <span>Play Hub!</span></h1>
+          <small id="userEmail" style="color:var(--muted);"></small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnBackup" class="btn btn-sec" type="button">Descargar respaldo .json</button>
+          <button id="btnLogout" class="btn btn-danger" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <!-- Tasa y Logo -->
+      <div class="card">
+        <h2>Tasa de cambio y logo de la marca</h2>
+        <div class="row" style="align-items:end;">
+          <div>
+            <label for="rateInput">Tasa actual (sin puntos de miles, ej. 1100)</label>
+            <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div>
+            <button id="btnSaveRate" class="btn" style="width:100%;margin-top:0;" type="button">Guardar tasa</button>
+          </div>
+        </div>
+        <div id="rateMsg" class="msg"></div>
+
+        <div class="media-grid" style="margin-top:16px;">
+          <div>
+            <label for="logoFile">Subir logo (bucket playhub-media)</label>
+            <input id="logoFile" type="file" accept="image/*" />
+            <label for="logoUrl">O pegar enlace directo del logo (https://...)</label>
+            <input id="logoUrl" type="url" placeholder="https://ejemplo.com/logo.png" />
+            <div class="form-actions">
+              <button id="btnSaveLogo" class="btn" type="button">Guardar logo</button>
+              <button id="btnClearLogo" class="btn btn-sec" type="button">Usar logo por defecto</button>
+            </div>
+          </div>
+          <div class="preview-box">
+            <div class="preview-frame logo-frame" id="logoPreviewFrame">Logo</div>
+            <small style="color:var(--muted);text-align:center;">Header 1:1</small>
+          </div>
+        </div>
+        <div id="logoMsg" class="msg"></div>
+      </div>
+
+      <!-- Carrusel de Banners -->
+      <div class="card" id="bannerCard">
+        <h2 id="bannerFormTitle">Portadas / Carrusel del catálogo</h2>
+        <form id="bannerForm">
+          <div class="row">
+            <div>
+              <label for="bTitle">Título principal</label>
+              <input id="bTitle" required placeholder="Ej: Estrenos PS5 y PS4" />
+            </div>
+            <div>
+              <label for="bOrder">Orden (0, 1, 2...)</label>
+              <input id="bOrder" type="number" value="0" />
+            </div>
+            <div>
+              <label for="bCtaText">Texto del botón</label>
+              <input id="bCtaText" value="Ver catálogo" />
+            </div>
+          </div>
+          <label for="bSubtitle">Texto / subtítulo</label>
+          <input id="bSubtitle" placeholder="Ej: Cuentas verificadas y entrega inmediata." />
+          <label for="bCtaUrl">Enlace del botón (opcional)</label>
+          <input id="bCtaUrl" value="#catalogo" />
+
+          <div class="media-grid">
+            <div>
+              <label for="bFile">Subir imagen de portada (bucket playhub-media)</label>
+              <input id="bFile" type="file" accept="image/*" />
+              <label for="bUrl">O pegar enlace directo de portada (https://...)</label>
+              <input id="bUrl" type="url" placeholder="https://ejemplo.com/banner.jpg" />
+            </div>
+            <div class="preview-box">
+              <div class="preview-frame" id="bannerPreviewFrame">Portada 16:10</div>
+              <button id="btnClearBannerImg" class="btn btn-sec btn-sm" type="button">Limpiar portada</button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="btnSubmitBanner" class="btn" type="submit">Guardar portada</button>
+            <button id="btnCancelBannerEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
+          </div>
+        </form>
+        <div id="bannerMsg" class="msg"></div>
+        <div id="bannerList" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Productos -->
+      <div class="card" id="prodCard">
+        <h2 id="prodFormTitle">Agregar producto al catálogo</h2>
+        <form id="prodForm">
+          <div class="row">
+            <div>
+              <label for="pName">Nombre</label>
+              <input id="pName" required placeholder="Ej: Marvel's Spider-Man" />
+            </div>
+            <div>
+              <label for="pCat">Categoría</label>
+              <select id="pCat">
+                <option value="PS4">PS4</option>
+                <option value="PS5">PS5</option>
+                <option value="PS4_PS5">PS4 / PS5</option>
+                <option value="Steam">Steam</option>
+                <option value="Streaming">Streaming</option>
+              </select>
+            </div>
+            <div>
+              <label for="pBadge">Etiqueta (opcional)</label>
+              <input id="pBadge" placeholder="Ej: OFERTA / Nuevo" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="pPrice1">Precio Principal / Único (USD)</label>
+              <input id="pPrice1" type="number" step="0.01" required placeholder="14.00" />
+            </div>
+            <div>
+              <label for="pPrice2">Precio Secundaria (USD, opcional)</label>
+              <input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
+            </div>
+          </div>
+
+          <div class="media-grid">
+            <div>
+              <label for="pFile">Subir imagen nueva (bucket playhub-media)</label>
+              <input id="pFile" type="file" accept="image/*" />
+              <label for="pUrl">O pegar enlace directo de imagen (https://...)</label>
+              <input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
+            </div>
+            <div class="preview-box">
+              <div class="preview-frame" id="previewFrame">Vista previa 16:10</div>
+              <button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button>
+            </div>
+          </div>
+
+          <label for="pDesc">Descripción breve</label>
+          <textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
+
+          <div class="form-actions">
+            <button id="btnSubmitProd" class="btn" type="submit">Guardar producto</button>
+            <button id="btnCancelEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
+          </div>
+        </form>
+        <div id="prodMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Productos en catálogo</h2>
+        <div id="prodList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let productsCache = [];
+    let bannersCache = [];
+    let savedLogoUrl = '';
+    let objectPreviewUrl = '';
+    let bannerPreviewObjUrl = '';
+    let logoPreviewObjUrl = '';
+    let editingId = null;
+    let editingOriginalImage = '';
+    let editingBannerId = null;
+    let editingBannerOriginalImage = '';
+
+    function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+    function setMsg(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = isErr ? 'msg err' : 'msg';
+    }
+
+    function parseRateInput(raw) {
+      if (typeof raw === 'number') return Number.isFinite(raw) && raw > 0 ? raw : NaN;
+      const cleaned = String(raw || '').trim().replace(/\s+/g, '');
+      if (!cleaned) return NaN;
+      if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) return Number(cleaned.replace(/\./g, ''));
+      if (cleaned.includes(',') && !cleaned.includes('.')) return Number(cleaned.replace(',', '.'));
+      if (cleaned.includes('.') && cleaned.includes(',')) return Number(cleaned.replace(/\./g, '').replace(',', '.'));
+      return Number(cleaned);
+    }
+
+    async function uploadToMedia(file, folder) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${folder}/${Date.now()}.${ext}`;
+      const { error: upErr } = await sb.storage.from('playhub-media').upload(path, file);
+      if (upErr) throw new Error(upErr.message);
+      const { data: pub } = sb.storage.from('playhub-media').getPublicUrl(path);
+      return pub.publicUrl;
+    }
+
+    function updateLogoPreview(fallbackUrl = '') {
+      const frame = document.getElementById('logoPreviewFrame');
+      const file = document.getElementById('logoFile').files[0];
+      const urlVal = document.getElementById('logoUrl').value.trim() || fallbackUrl;
+      if (logoPreviewObjUrl) { URL.revokeObjectURL(logoPreviewObjUrl); logoPreviewObjUrl = ''; }
+      if (file) {
+        logoPreviewObjUrl = URL.createObjectURL(file);
+        frame.innerHTML = `<img src="${logoPreviewObjUrl}" alt="Logo" />`;
+      } else if (urlVal) {
+        frame.innerHTML = `<img src="${urlVal}" alt="Logo" onerror="this.parentElement.textContent='Error'" />`;
+      } else {
+        frame.textContent = 'Logo';
+      }
+    }
+
+    function updateBannerPreview(fallbackUrl = '') {
+      const frame = document.getElementById('bannerPreviewFrame');
+      const file = document.getElementById('bFile').files[0];
+      const urlVal = document.getElementById('bUrl').value.trim() || fallbackUrl;
+      if (bannerPreviewObjUrl) { URL.revokeObjectURL(bannerPreviewObjUrl); bannerPreviewObjUrl = ''; }
+      if (file) {
+        bannerPreviewObjUrl = URL.createObjectURL(file);
+        frame.innerHTML = `<img src="${bannerPreviewObjUrl}" alt="Portada" />`;
+      } else if (urlVal) {
+        frame.innerHTML = `<img src="${urlVal}" alt="Portada" onerror="this.parentElement.textContent='Enlace no válido'" />`;
+      } else {
+        frame.textContent = 'Portada 16:10';
+      }
+    }
+
+    function updatePreview(fallbackUrl = '') {
+      const frame = document.getElementById('previewFrame');
+      const file = document.getElementById('pFile').files[0];
+      const urlVal = document.getElementById('pUrl').value.trim() || fallbackUrl;
+      if (objectPreviewUrl) { URL.revokeObjectURL(objectPreviewUrl); objectPreviewUrl = ''; }
+      if (file) {
+        objectPreviewUrl = URL.createObjectURL(file);
+        frame.innerHTML = `<img src="${objectPreviewUrl}" alt="Vista previa" />`;
+      } else if (urlVal) {
+        frame.innerHTML = `<img src="${urlVal}" alt="Vista previa" onerror="this.parentElement.textContent='Enlace no válido o bloqueado'" />`;
+      } else {
+        frame.textContent = 'Vista previa 16:10';
+      }
+    }
+
+    function resetProductForm() {
+      editingId = null;
+      editingOriginalImage = '';
+      document.getElementById('prodForm').reset();
+      document.getElementById('prodFormTitle').innerHTML = 'Agregar producto al catálogo';
+      document.getElementById('btnSubmitProd').textContent = 'Guardar producto';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      updatePreview('');
+    }
+
+    function resetBannerForm() {
+      editingBannerId = null;
+      editingBannerOriginalImage = '';
+      document.getElementById('bannerForm').reset();
+      document.getElementById('bOrder').value = '0';
+      document.getElementById('bCtaText').value = 'Ver catálogo';
+      document.getElementById('bCtaUrl').value = '#catalogo';
+      document.getElementById('bannerFormTitle').innerHTML = 'Portadas / Carrusel del catálogo';
+      document.getElementById('btnSubmitBanner').textContent = 'Guardar portada';
+      document.getElementById('btnCancelBannerEdit').classList.add('hidden');
+      updateBannerPreview('');
+    }
+
+    async function showAdmin(user) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      document.getElementById('userEmail').textContent = user.email;
+      await Promise.all([loadConfig(), loadBanners(), loadProducts()]);
+    }
+
+    function showLogin() {
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function loadConfig() {
+      const { data } = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle();
+      if (data) {
+        if (data.rate != null) {
+          const num = parseRateInput(data.rate);
+          document.getElementById('rateInput').value = Number.isFinite(num) ? String(num) : '1100';
+        }
+        savedLogoUrl = data.logo_url || '';
+        document.getElementById('logoUrl').value = savedLogoUrl;
+        updateLogoPreview(savedLogoUrl);
+      }
+    }
+
+    async function loadBanners() {
+      const { data, error } = await sb.from('banners').select('*').order('sort_order', { ascending: true });
+      const list = document.getElementById('bannerList');
+      if (error) { list.textContent = error.message; return; }
+      bannersCache = data || [];
+      if (!bannersCache.length) {
+        list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin portadas registradas (se usa la portada por defecto).</p>';
+        return;
+      }
+      list.innerHTML = bannersCache.map(b => `
+        <div class="item">
+          <div class="item-left">
+            ${b.image_url ? `<img class="item-thumb" src="${b.image_url}" alt="${b.title}" />` : `<div class="item-thumb"></div>`}
+            <div class="item-info">
+              <strong>${b.title}</strong> (Orden ${b.sort_order ?? 0})
+              <small>${b.subtitle || ''} · ${b.active ? 'Activa' : 'Oculta'}</small>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sec btn-sm" onclick="startEditBanner('${b.id}')">Editar</button>
+            <button class="btn btn-sec btn-sm" onclick="toggleBanner('${b.id}', ${!b.active})">${b.active ? 'Ocultar' : 'Mostrar'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBanner('${b.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadProducts() {
+      const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('prodList');
+      if (error) { list.textContent = error.message; return; }
+      productsCache = data || [];
+      if (!productsCache.length) {
+        list.innerHTML = '<p style="color:var(--muted);">Aún no hay productos cargados.</p>';
+        return;
+      }
+      list.innerHTML = productsCache.map(p => `
+        <div class="item">
+          <div class="item-left">
+            ${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}
+            <div class="item-info">
+              <strong>${p.name}</strong> (${p.category}) — $${Number(p.price_primary).toFixed(2)}
+              ${p.price_secondary != null ? `/ $${Number(p.price_secondary).toFixed(2)}` : ''}
+              <small>${p.active ? 'Visible en catálogo' : 'Oculto'}${p.badge ? ' · ' + p.badge : ''}</small>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sec btn-sm" onclick="startEdit('${p.id}')">Editar</button>
+            <button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">${p.active ? 'Ocultar' : 'Mostrar'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.startEditBanner = (id) => {
+      const b = bannersCache.find(item => String(item.id) === String(id));
+      if (!b) return;
+      editingBannerId = b.id;
+      editingBannerOriginalImage = b.image_url || '';
+      document.getElementById('bTitle').value = b.title || '';
+      document.getElementById('bOrder').value = b.sort_order ?? 0;
+      document.getElementById('bCtaText').value = b.cta_text || 'Ver catálogo';
+      document.getElementById('bSubtitle').value = b.subtitle || '';
+      document.getElementById('bCtaUrl').value = b.cta_url || '#catalogo';
+      document.getElementById('bFile').value = '';
+      document.getElementById('bUrl').value = b.image_url || '';
+      document.getElementById('bannerFormTitle').innerHTML = `Editando portada <span class="editing-pill">${b.title}</span>`;
+      document.getElementById('btnSubmitBanner').textContent = 'Actualizar portada';
+      document.getElementById('btnCancelBannerEdit').classList.remove('hidden');
+      updateBannerPreview(editingBannerOriginalImage);
+      document.getElementById('bannerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.toggleBanner = async (id, nextState) => {
+      const { error } = await sb.from('banners').update({ active: nextState }).eq('id', id);
+      if (error) return setMsg('bannerMsg', error.message, true);
+      loadBanners();
+    };
+
+    window.deleteBanner = async (id) => {
+      if (!confirm('¿Eliminar esta portada del carrusel?')) return;
+      const { error } = await sb.from('banners').delete().eq('id', id);
+      if (error) return setMsg('bannerMsg', error.message, true);
+      if (String(editingBannerId) === String(id)) resetBannerForm();
+      loadBanners();
+    };
+
+    window.startEdit = (id) => {
+      const p = productsCache.find(item => String(item.id) === String(id));
+      if (!p) return;
+      editingId = p.id;
+      editingOriginalImage = p.image_url || '';
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pCat').value = p.category || 'PS4';
+      document.getElementById('pBadge').value = p.badge || '';
+      document.getElementById('pPrice1').value = p.price_primary ?? '';
+      document.getElementById('pPrice2').value = p.price_secondary ?? '';
+      document.getElementById('pFile').value = '';
+      document.getElementById('pUrl').value = p.image_url || '';
+      document.getElementById('pDesc').value = p.description || '';
+      document.getElementById('prodFormTitle').innerHTML = `Editando producto <span class="editing-pill">${p.name}</span>`;
+      document.getElementById('btnSubmitProd').textContent = 'Actualizar producto';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      setMsg('prodMsg', 'Modifica los campos que necesites y pulsa "Actualizar producto".');
+      updatePreview(editingOriginalImage);
+      document.getElementById('prodCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.toggleActive = async (id, nextState) => {
+      const { error } = await sb.from('products').update({ active: nextState }).eq('id', id);
+      if (error) return setMsg('prodMsg', error.message, true);
+      loadProducts();
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!confirm('¿Eliminar este producto del catálogo?')) return;
+      const { error } = await sb.from('products').delete().eq('id', id);
+      if (error) return setMsg('prodMsg', error.message, true);
+      if (String(editingId) === String(id)) resetProductForm();
+      loadProducts();
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) showAdmin(session.user);
+
+      on(document.getElementById('logoFile'), 'change', () => updateLogoPreview(savedLogoUrl));
+      on(document.getElementById('logoUrl'), 'input', () => updateLogoPreview(''));
+      on(document.getElementById('btnClearLogo'), 'click', async () => {
+        document.getElementById('logoFile').value = '';
+        document.getElementById('logoUrl').value = '';
+        savedLogoUrl = '';
+        updateLogoPreview('');
+        const { error } = await sb.from('store_config').update({ logo_url: null, updated_at: new Date().toISOString() }).eq('id', 1);
+        if (error) return setMsg('logoMsg', error.message, true);
+        setMsg('logoMsg', 'Logo restaurado al SVG por defecto.');
+      });
+      on(document.getElementById('btnSaveLogo'), 'click', async () => {
+        setMsg('logoMsg', 'Guardando logo...');
+        const file = document.getElementById('logoFile').files[0];
+        let logoUrl = document.getElementById('logoUrl').value.trim();
+        try {
+          if (file) logoUrl = await uploadToMedia(file, 'branding');
+        } catch (err) {
+          return setMsg('logoMsg', 'Error subiendo logo: ' + err.message, true);
+        }
+        const { error } = await sb.from('store_config').update({ logo_url: logoUrl || null, updated_at: new Date().toISOString() }).eq('id', 1);
+        if (error) return setMsg('logoMsg', error.message, true);
+        savedLogoUrl = logoUrl;
+        document.getElementById('logoFile').value = '';
+        document.getElementById('logoUrl').value = logoUrl;
+        updateLogoPreview(savedLogoUrl);
+        setMsg('logoMsg', 'Logo guardado para el catálogo.');
+      });
+
+      on(document.getElementById('bFile'), 'change', () => updateBannerPreview(editingBannerOriginalImage));
+      on(document.getElementById('bUrl'), 'input', () => updateBannerPreview(''));
+      on(document.getElementById('btnClearBannerImg'), 'click', () => {
+        document.getElementById('bFile').value = '';
+        document.getElementById('bUrl').value = '';
+        editingBannerOriginalImage = '';
+        updateBannerPreview('');
+      });
+      on(document.getElementById('btnCancelBannerEdit'), 'click', resetBannerForm);
+
+      on(document.getElementById('bannerForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('bannerMsg', editingBannerId ? 'Actualizando portada...' : 'Guardando portada...');
+        const file = document.getElementById('bFile').files[0];
+        let image_url = document.getElementById('bUrl').value.trim() || (editingBannerId ? editingBannerOriginalImage : '');
+        try {
+          if (file) image_url = await uploadToMedia(file, 'banners');
+        } catch (err) {
+          return setMsg('bannerMsg', 'Error subiendo portada: ' + err.message, true);
+        }
+        const payload = {
+          title: document.getElementById('bTitle').value.trim(),
+          subtitle: document.getElementById('bSubtitle').value.trim(),
+          cta_text: document.getElementById('bCtaText').value.trim() || 'Ver catálogo',
+          cta_url: document.getElementById('bCtaUrl').value.trim() || '#catalogo',
+          sort_order: Number(document.getElementById('bOrder').value || 0),
+          image_url
+        };
+        const res = editingBannerId
+          ? await sb.from('banners').update(payload).eq('id', editingBannerId)
+          : await sb.from('banners').insert({ ...payload, active: true });
+        if (res.error) return setMsg('bannerMsg', res.error.message, true);
+        resetBannerForm();
+        setMsg('bannerMsg', 'Portada guardada en el carrusel.');
+        loadBanners();
+      });
+
+      on(document.getElementById('pFile'), 'change', () => updatePreview(editingOriginalImage));
+      on(document.getElementById('pUrl'), 'input', () => updatePreview(''));
+      on(document.getElementById('btnClearImg'), 'click', () => {
+        document.getElementById('pFile').value = '';
+        document.getElementById('pUrl').value = '';
+        editingOriginalImage = '';
+        updatePreview('');
+      });
+      on(document.getElementById('btnCancelEdit'), 'click', () => {
+        resetProductForm();
+        setMsg('prodMsg', 'Edición cancelada.');
+      });
+
+      on(document.getElementById('loginForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('loginMsg', '');
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return setMsg('loginMsg', error.message, true);
+        showAdmin(data.user);
+      });
+
+      on(document.getElementById('btnLogout'), 'click', async () => {
+        await sb.auth.signOut();
+        showLogin();
+      });
+
+      on(document.getElementById('btnSaveRate'), 'click', async () => {
+        const rate = parseRateInput(document.getElementById('rateInput').value);
+        if (!Number.isFinite(rate) || rate <= 0) {
+          return setMsg('rateMsg', 'Ingresa una tasa válida (ej. 1100).', true);
+        }
+        const { error } = await sb.from('store_config').update({ rate, updated_at: new Date().toISOString() }).eq('id', 1);
+        if (error) return setMsg('rateMsg', error.message, true);
+        document.getElementById('rateInput').value = String(rate);
+        setMsg('rateMsg', `Tasa actualizada correctamente (${rate}).`);
+      });
+
+      on(document.getElementById('prodForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('prodMsg', editingId ? 'Actualizando...' : 'Guardando...');
+        const file = document.getElementById('pFile').files[0];
+        const typedUrl = document.getElementById('pUrl').value.trim();
+        let image_url = typedUrl || (editingId ? editingOriginalImage : '');
+        try {
+          if (file) image_url = await uploadToMedia(file, 'products');
+        } catch (err) {
+          return setMsg('prodMsg', 'Error subiendo imagen: ' + err.message, true);
+        }
+        const payload = {
+          name: document.getElementById('pName').value.trim(),
+          category: document.getElementById('pCat').value,
+          badge: document.getElementById('pBadge').value.trim(),
+          price_primary: Number(document.getElementById('pPrice1').value),
+          price_secondary: document.getElementById('pPrice2').value ? Number(document.getElementById('pPrice2').value) : null,
+          description: document.getElementById('pDesc').value.trim(),
+          image_url
+        };
+        const res = editingId
+          ? await sb.from('products').update(payload).eq('id', editingId)
+          : await sb.from('products').insert({ ...payload, active: true });
+        if (res.error) return setMsg('prodMsg', res.error.message, true);
+        const wasEditing = Boolean(editingId);
+        resetProductForm();
+        setMsg('prodMsg', wasEditing ? 'Producto actualizado correctamente.' : 'Producto guardado y visible en el catálogo.');
+        loadProducts();
+      });
+
+      on(document.getElementById('btnBackup'), 'click', () => {
+        const blob = new Blob([JSON.stringify({
+          exported_at: new Date().toISOString(),
+          logo_url: savedLogoUrl,
+          banners: bannersCache,
+          products: productsCache
+        }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'playhub-catalogo-backup.json';
+        a.click();
+      });
+    });
+  </script>
+</body>
+</html>
