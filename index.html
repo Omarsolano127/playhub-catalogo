@@ -11,6 +11,7 @@
   <style>
     :root {
       --bg: #070914;
+      --header-bg: #090f2e;
       --card: #0f1428;
       --card-border: #1e2749;
       --cyan: #00f2fe;
@@ -32,28 +33,41 @@
     }
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 9, 20, 0.94);
+      background: linear-gradient(90deg, rgba(10, 17, 64, 0.96) 0%, rgba(8, 12, 38, 0.95) 55%, rgba(7, 9, 20, 0.96) 100%);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid rgba(77, 107, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(4, 7, 28, 0.55);
     }
     .header-inner {
-      max-width: 1200px; margin: 0 auto; padding: 14px 18px;
+      max-width: 1200px; margin: 0 auto; padding: 11px 18px;
       display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between;
     }
     .brand {
-      display: inline-flex; align-items: center; gap: 11px;
+      display: inline-flex; align-items: center; gap: 10px;
       text-decoration: none; color: var(--text); white-space: nowrap;
     }
     .brand-logo-img {
-      height: 36px; width: auto; max-width: 54px; object-fit: contain;
-      display: none; filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.25));
+      height: 44px; width: auto; max-width: 64px; object-fit: contain;
+      display: none; filter: drop-shadow(0 0 10px rgba(138, 43, 226, 0.45));
+    }
+    .brand-mark {
+      height: 44px; width: auto; display: block;
+      filter: drop-shadow(0 0 10px rgba(138, 43, 226, 0.42));
     }
     .brand-text {
       font-family: 'Montserrat', 'Segoe UI', sans-serif;
-      font-weight: 900; font-size: 1.22rem; letter-spacing: 0.03em;
+      font-weight: 900; font-size: .95rem; letter-spacing: 0.05em;
       text-transform: uppercase; line-height: 1;
+      color: #16289e;
+      -webkit-text-stroke: 3.5px #ffffff;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 2px 6px rgba(4, 8, 36, 0.65));
     }
-    .brand-text span { color: var(--cyan); }
+    .brand-text span {
+      color: #0b47d6;
+      -webkit-text-stroke: 3.5px #ffffff;
+      paint-order: stroke fill;
+    }
     .controls {
       position: relative;
       display: flex; align-items: center; gap: 10px; flex: 1; max-width: 520px; justify-content: flex-end;
@@ -361,8 +375,10 @@
 
     @media (max-width: 768px) {
       .header-inner { padding: 10px 14px; gap: 8px; }
-      .brand { order: 1; }
-      .brand-text { font-size: 1.05rem; }
+      .brand { order: 1; gap: 8px; }
+      .brand-mark, .brand-logo-img { height: 36px; }
+      .brand-text { font-size: .78rem; letter-spacing: 0.04em; -webkit-text-stroke: 3px #ffffff; }
+      .brand-text span { -webkit-text-stroke: 3px #ffffff; }
       .currency-toggle { order: 2; }
       .controls { order: 3; flex: 1 1 100%; max-width: 100%; justify-content: stretch; }
       .search-wrap { min-width: 0; }
@@ -411,18 +427,31 @@
     <div class="header-inner">
       <a href="#catalogo" class="brand">
         <img id="brandLogoImg" class="brand-logo-img" src="" alt="Logo Play Hub!" />
-        <svg id="brandLogoSvg" width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <svg id="brandLogoSvg" class="brand-mark" width="44" height="44" viewBox="0 0 68 68" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="phArcGrad" x1="4" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#8a2be2" />
-              <stop offset="55%" stop-color="#4d6bff" />
-              <stop offset="100%" stop-color="#00f2fe" />
+            <linearGradient id="pBodyGrad" x1="18" y1="10" x2="50" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b4dff" />
+              <stop offset="55%" stop-color="#5d2ee6" />
+              <stop offset="100%" stop-color="#3518b8" />
+            </linearGradient>
+            <linearGradient id="swooshGrad" x1="10" y1="44" x2="62" y2="23" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0b1f8f" />
+              <stop offset="52%" stop-color="#1946e6" />
+              <stop offset="100%" stop-color="#00c8ff" />
             </linearGradient>
           </defs>
-          <path d="M9 33V8h11.5c5.8 0 9.7 3.5 9.7 8.6 0 5.3-4 8.7-9.8 8.7H15v7.7H9Zm6-13.2h5.1c2.5 0 4.1-1.3 4.1-3.2 0-1.9-1.6-3.1-4.1-3.1H15v6.3Z" fill="url(#phArcGrad)" />
-          <path d="M5 24.5C7.5 15.2 21.5 10.5 36.5 11.8c-8.2 2.4-18.8 6.8-25.6 15.9-1.2 1.6-2.2 2.7-3.2 3.1-1.4-1.5-2.3-3.6-2.7-6.3Z" fill="#00f2fe" opacity="0.92" />
+          <!-- Borde blanco fiel al logo de referencia -->
+          <path d="M18 11h16.5c9.2 0 15.5 5.4 15.5 13.4 0 8.2-6.3 13.6-15.5 13.6H28v17H18V11Z"
+                stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round" fill="url(#pBodyGrad)" />
+          <path d="M28 28.2h6.2c4.1 0 6.5-1.9 6.5-4.8 0-2.9-2.4-4.7-6.5-4.7H28v9.5Z"
+                fill="#090f2e" />
+          <!-- Arco / swoosh con contorno blanco suave -->
+          <path d="M10 43.5C9.5 32 24.5 24.2 58.5 21.5 39.5 27.8 25.5 35.8 18.5 47.2c-1.8 2.9-2.5 5.2-2.6 7-3.4-2.8-5.6-6.3-5.9-10.7Z"
+                stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" fill="url(#swooshGrad)" />
+          <path d="M16.2 32.2c7.5-5.8 21.5-10.2 41.2-11.2-12.5 1.8-25.5 5.2-36.5 11.4-2.1 1.2-3.5 1.2-4.7-.2Z"
+                fill="#00f2fe" opacity="0.65" />
         </svg>
-        <div class="brand-text">Play <span>Hub!</span></div>
+        <div class="brand-text">LAY <span>HUB!</span></div>
       </a>
 
       <div class="controls">
