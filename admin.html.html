@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Hub! | Panel de Administración</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070914; --card: #0f1428; --border: #1e2749;
+      --cyan: #00f2fe; --violet: #8a2be2; --danger: #ff4d6d;
+      --text: #f3f6ff; --muted: #98a2c3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 18px;
+    }
+    h1, h2 { margin-bottom: 12px; }
+    h1 span { color: var(--cyan); }
+    .login-box { max-width: 420px; margin: 80px auto; }
+    label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: #0a0e1f; border: 1px solid var(--border);
+      color: var(--text); border-radius: 9px; padding: 10px 12px; font-size: .92rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .media-grid {
+      display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; margin-top: 8px;
+    }
+    @media (max-width: 720px) { .media-grid { grid-template-columns: 1fr; } }
+    .preview-box {
+      background: #0a0e1f; border: 1px dashed var(--border); border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .preview-frame {
+      width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
+      background: #141a35; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: .82rem; text-align: center;
+    }
+    .preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914;
+      margin-top: 12px;
+    }
+    .btn-sec { background: #1a2142; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: .8rem; margin-top: 0; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .msg { font-size: .88rem; margin-top: 10px; color: var(--cyan); min-height: 20px; }
+    .msg.err { color: var(--danger); }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      border-top: 1px solid var(--border); padding: 12px 0;
+    }
+    .item-left { display: flex; align-items: center; gap: 12px; }
+    .item-thumb {
+      width: 72px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
+      background: #141a35; border: 1px solid var(--border);
+    }
+    .item-info small { color: var(--muted); display: block; }
+    .item-actions { display: flex; gap: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginView" class="card login-box">
+      <h1>Play <span>Hub!</span> Admin</h1>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:12px;">Inicia sesión con tu correo autorizado.</p>
+      <form id="loginForm">
+        <label for="email">Correo</label>
+        <input id="email" type="email" required placeholder="tu@correo.com" />
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" required placeholder="••••••••" />
+        <button class="btn" style="width:100%;" type="submit">Entrar al panel</button>
+      </form>
+      <div id="loginMsg" class="msg err"></div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>Panel <span>Play Hub!</span></h1>
+          <small id="userEmail" style="color:var(--muted);"></small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnBackup" class="btn btn-sec" type="button">Descargar respaldo .json</button>
+          <button id="btnLogout" class="btn btn-danger" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tasa de cambio (USD → Bs.)</h2>
+        <div class="row" style="align-items:end;">
+          <div>
+            <label for="rateInput">Tasa actual</label>
+            <input id="rateInput" type="number" step="0.01" />
+          </div>
+          <div>
+            <button id="btnSaveRate" class="btn" style="width:100%;margin-top:0;" type="button">Guardar tasa</button>
+          </div>
+        </div>
+        <div id="rateMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Agregar producto al catálogo</h2>
+        <form id="prodForm">
+          <div class="row">
+            <div>
+              <label for="pName">Nombre</label>
+              <input id="pName" required placeholder="Ej: Marvel's Spider-Man" />
+            </div>
+            <div>
+              <label for="pCat">Categoría</label>
+              <select id="pCat">
+                <option value="PS4">PS4</option>
+                <option value="PS5">PS5</option>
+                <option value="PS4_PS5">PS4 / PS5</option>
+                <option value="Steam">Steam</option>
+                <option value="Streaming">Streaming</option>
+              </select>
+            </div>
+            <div>
+              <label for="pBadge">Etiqueta (opcional)</label>
+              <input id="pBadge" placeholder="Ej: OFERTA / Nuevo" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="pPrice1">Precio Principal / Único (USD)</label>
+              <input id="pPrice1" type="number" step="0.01" required placeholder="14.00" />
+            </div>
+            <div>
+              <label for="pPrice2">Precio Secundaria (USD, opcional)</label>
+              <input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
+            </div>
+          </div>
+
+          <div class="media-grid">
+            <div>
+              <label for="pFile">Subir imagen (bucket playhub-media)</label>
+              <input id="pFile" type="file" accept="image/*" />
+              <label for="pUrl">O pegar enlace directo de imagen (https://...)</label>
+              <input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
+            </div>
+            <div class="preview-box">
+              <div class="preview-frame" id="previewFrame">Vista previa 16:10</div>
+              <button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button>
+            </div>
+          </div>
+
+          <label for="pDesc">Descripción breve</label>
+          <textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
+          <button class="btn" type="submit">Guardar producto</button>
+        </form>
+        <div id="prodMsg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Productos en catálogo</h2>
+        <div id="prodList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let productsCache = [];
+    let objectPreviewUrl = '';
+
+    function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+    function setMsg(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = isErr ? 'msg err' : 'msg';
+    }
+
+    function revokeObjectPreview() {
+      if (objectPreviewUrl) {
+        URL.revokeObjectURL(objectPreviewUrl);
+        objectPreviewUrl = '';
+      }
+    }
+
+    function updatePreview() {
+      const frame = document.getElementById('previewFrame');
+      const file = document.getElementById('pFile').files[0];
+      const urlVal = document.getElementById('pUrl').value.trim();
+
+      revokeObjectPreview();
+
+      if (file) {
+        objectPreviewUrl = URL.createObjectURL(file);
+        frame.innerHTML = `<img src="${objectPreviewUrl}" alt="Vista previa" />`;
+        return;
+      }
+
+      if (urlVal) {
+        frame.innerHTML = `<img src="${urlVal}" alt="Vista previa" onerror="this.parentElement.textContent='Enlace no válido o bloqueado'" />`;
+        return;
+      }
+
+      frame.textContent = 'Vista previa 16:10';
+    }
+
+    async function showAdmin(user) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      document.getElementById('userEmail').textContent = user.email;
+      await Promise.all([loadRate(), loadProducts()]);
+    }
+
+    function showLogin() {
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    async function loadRate() {
+      const { data } = await sb.from('store_config').select('rate').eq('id', 1).maybeSingle();
+      if (data) document.getElementById('rateInput').value = data.rate;
+    }
+
+    async function loadProducts() {
+      const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('prodList');
+      if (error) { list.textContent = error.message; return; }
+      productsCache = data || [];
+      if (!productsCache.length) {
+        list.innerHTML = '<p style="color:var(--muted);">Aún no hay productos cargados.</p>';
+        return;
+      }
+      list.innerHTML = productsCache.map(p => `
+        <div class="item">
+          <div class="item-left">
+            ${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}
+            <div class="item-info">
+              <strong>${p.name}</strong> (${p.category}) — $${Number(p.price_primary).toFixed(2)}
+              ${p.price_secondary != null ? `/ $${Number(p.price_secondary).toFixed(2)}` : ''}
+              <small>${p.active ? 'Visible en catálogo' : 'Oculto'}</small>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">
+              ${p.active ? 'Ocultar' : 'Mostrar'}
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleActive = async (id, nextState) => {
+      await sb.from('products').update({ active: nextState }).eq('id', id);
+      loadProducts();
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!confirm('¿Eliminar este producto del catálogo?')) return;
+      await sb.from('products').delete().eq('id', id);
+      loadProducts();
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) showAdmin(session.user);
+
+      on(document.getElementById('pFile'), 'change', updatePreview);
+      on(document.getElementById('pUrl'), 'input', updatePreview);
+      on(document.getElementById('btnClearImg'), 'click', () => {
+        document.getElementById('pFile').value = '';
+        document.getElementById('pUrl').value = '';
+        updatePreview();
+      });
+
+      on(document.getElementById('loginForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('loginMsg', '');
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return setMsg('loginMsg', error.message, true);
+        showAdmin(data.user);
+      });
+
+      on(document.getElementById('btnLogout'), 'click', async () => {
+        await sb.auth.signOut();
+        showLogin();
+      });
+
+      on(document.getElementById('btnSaveRate'), 'click', async () => {
+        const rate = Number(document.getElementById('rateInput').value);
+        if (!rate || rate <= 0) return setMsg('rateMsg', 'Ingresa una tasa válida.', true);
+        const { error } = await sb.from('store_config').update({ rate, updated_at: new Date().toISOString() }).eq('id', 1);
+        if (error) return setMsg('rateMsg', error.message, true);
+        setMsg('rateMsg', 'Tasa actualizada correctamente.');
+      });
+
+      on(document.getElementById('prodForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('prodMsg', 'Guardando...');
+        const file = document.getElementById('pFile').files[0];
+        let image_url = document.getElementById('pUrl').value.trim();
+
+        if (file) {
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+          const path = `products/${Date.now()}.${ext}`;
+          const { error: upErr } = await sb.storage.from('playhub-media').upload(path, file);
+          if (upErr) return setMsg('prodMsg', 'Error subiendo imagen: ' + upErr.message, true);
+          const { data: pub } = sb.storage.from('playhub-media').getPublicUrl(path);
+          image_url = pub.publicUrl;
+        }
+
+        const payload = {
+          name: document.getElementById('pName').value.trim(),
+          category: document.getElementById('pCat').value,
+          badge: document.getElementById('pBadge').value.trim(),
+          price_primary: Number(document.getElementById('pPrice1').value),
+          price_secondary: document.getElementById('pPrice2').value ? Number(document.getElementById('pPrice2').value) : null,
+          description: document.getElementById('pDesc').value.trim(),
+          image_url,
+          active: true
+        };
+        const { error } = await sb.from('products').insert(payload);
+        if (error) return setMsg('prodMsg', error.message, true);
+        e.target.reset();
+        updatePreview();
+        setMsg('prodMsg', 'Producto guardado y visible en el catálogo.');
+        loadProducts();
+      });
+
+      on(document.getElementById('btnBackup'), 'click', () => {
+        const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), products: productsCache }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'playhub-catalogo-backup.json';
+        a.click();
+      });
+    });
+  </script>
+</body>
+</html>
