@@ -70,29 +70,34 @@
       border: 1px solid var(--card-border); background: var(--card);
       min-height: 260px; display: flex; align-items: center; margin-bottom: 22px;
     }
-        .hero-bg {
+      .hero-bg {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      opacity: .55;
+      opacity: 1;
       transition: opacity .3s ease;
     }
     .hero-overlay {
-      position: relative; z-index: 2; padding: 34px 54px;
+      position: relative; z-index: 2; padding: 34px 58px;
       width: 100%; height: 100%;
       display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-      background: linear-gradient(
-        90deg,
-        rgba(7, 9, 20, 0.96) 0%,
-        rgba(7, 9, 20, 0.85) 45%,
-        rgba(7, 9, 20, 0.35) 78%,
-        rgba(7, 9, 20, 0.12) 100%
-      );
+      background: none;
+    }
+    .hero-overlay > * {
+      position: relative;
     }
     .hero h1 {
       font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 10px; line-height: 1.15;
       max-width: 560px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 28px rgba(7, 9, 20, 0.85);
     }
     .hero p {
+      color: #eef2ff; margin-bottom: 18px; font-size: .98rem;
+      max-width: 500px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: radial-gradient(ellipse at center, rgba(7, 9, 20, 0.68) 0%, rgba(7, 9, 20, 0) 75%);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+    }
+
       color: #cbd5e1; margin-bottom: 18px; font-size: .98rem;
       max-width: 520px;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
