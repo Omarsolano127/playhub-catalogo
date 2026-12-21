@@ -7,82 +7,211 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070914; --card: #0f1428; --border: #1e2749;
-      --cyan: #00f2fe; --violet: #8a2be2; --danger: #ff4d6d;
-      --text: #f3f6ff; --muted: #98a2c3;
+      --bg: #070914;
+      --panel: #0b0f20;
+      --card: #0f1428;
+      --card-hover: #131a34;
+      --border: #1e2749;
+      --cyan: #00f2fe;
+      --violet: #8a2be2;
+      --offer: #ff9f1c;
+      --ok: #25D366;
+      --danger: #ff4d6d;
+      --text: #f3f6ff;
+      --muted: #98a2c3;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(138, 43, 226, 0.14), transparent 36%),
+        radial-gradient(circle at 10% 0%, rgba(0, 242, 254, 0.09), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-box {
+      width: 100%; max-width: 420px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070914; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    h1 { font-size: 1.35rem; font-weight: 800; }
+    h1 span { color: var(--cyan); }
+    h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* App Layout */
+    .app-shell {
+      display: grid; grid-template-columns: 235px 1fr; min-height: 100vh;
+    }
+    aside {
+      background: var(--panel); border-right: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .side-brand { padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .side-brand small { color: var(--muted); display: block; font-size: .76rem; margin-top: 4px; word-break: break-all; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 10px 12px; border-radius: 11px; font-size: .9rem; font-weight: 600;
+      cursor: pointer; text-align: left; transition: background .15s, color .15s, border-color .15s;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+    .nav-btn.active {
+      background: rgba(0, 242, 254, 0.11);
+      border-color: rgba(0, 242, 254, 0.35);
+      color: var(--cyan);
+    }
+    .nav-count {
+      font-size: .72rem; background: #141b36; color: var(--text);
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border);
+    }
+    .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .main-area { padding: 22px 26px 48px; max-width: 1160px; width: 100%; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 20px;
+    }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: .73rem; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .kpi-val.cyan { color: var(--cyan); }
+
+    /* Cards & Forms */
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; margin-bottom: 18px;
     }
-    h1, h2 { margin-bottom: 12px; }
-    h1 span { color: var(--cyan); }
-    .login-box { max-width: 420px; margin: 80px auto; }
-    label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+    label { display: block; font-size: .82rem; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
     input, select, textarea {
-      width: 100%; background: #0a0e1f; border: 1px solid var(--border);
-      color: var(--text); border-radius: 9px; padding: 10px 12px; font-size: .92rem;
+      width: 100%; background: #090d1d; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: .92rem;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-    .media-grid {
-      display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: start; margin-top: 8px;
+    input:disabled { opacity: .45; cursor: not-allowed; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+
+    .stock-toggle-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #090d1d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; margin-top: 6px;
     }
-    @media (max-width: 720px) { .media-grid { grid-template-columns: 1fr; } }
+    .stock-toggle-box span { font-size: .84rem; color: var(--text); font-weight: 600; }
+    .stock-toggle-box small { display: block; font-size: .74rem; color: var(--muted); font-weight: 400; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #263159;
+      border-radius: 999px; transition: .2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: .2s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(135deg, var(--cyan), var(--violet)); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .media-grid {
+      display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: start; margin-top: 10px;
+    }
     .preview-box {
-      background: #0a0e1f; border: 1px dashed var(--border); border-radius: 12px;
+      background: #090d1d; border: 1px dashed var(--border); border-radius: 12px;
       padding: 10px; display: flex; flex-direction: column; gap: 8px;
     }
     .preview-frame {
       width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
       background: #141a35; display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: .82rem; text-align: center;
+      color: var(--muted); font-size: .8rem; text-align: center;
     }
     .preview-frame.logo-frame { width: 88px; height: 88px; aspect-ratio: 1 / 1; margin: 0 auto; }
     .preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
     .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      border: none; border-radius: 9px; padding: 10px 16px; font-weight: 700; cursor: pointer;
-      background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: .9rem;
+      cursor: pointer; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914;
       margin-top: 12px;
     }
-    .btn-sec { background: #1a2142; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 10px; font-size: .8rem; margin-top: 0; }
-    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sec { background: #161d3a; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: .79rem; margin-top: 0; }
+    .btn-danger { background: rgba(255, 77, 109, 0.16); color: #ff859b; border: 1px solid rgba(255, 77, 109, 0.45); }
     .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .msg { font-size: .88rem; margin-top: 10px; color: var(--cyan); min-height: 20px; }
+
+    .msg { font-size: .86rem; margin-top: 10px; color: var(--cyan); min-height: 18px; }
     .msg.err { color: var(--danger); }
+
+    /* Toolbar & Items */
+    .list-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .list-toolbar input { flex: 1; min-width: 200px; }
+    .list-toolbar select { width: auto; min-width: 150px; }
+
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
       border-top: 1px solid var(--border); padding: 12px 0;
     }
+    .item:hover { background: rgba(255, 255, 255, 0.015); }
     .item-left { display: flex; align-items: center; gap: 12px; }
     .item-thumb {
-      width: 72px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
-      background: #141a35; border: 1px solid var(--border);
+      width: 76px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px;
+      background: #141a35; border: 1px solid var(--border); flex-shrink: 0;
     }
-    .item-info small { color: var(--muted); display: block; }
-    .item-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .editing-pill {
-      display: inline-block; font-size: .78rem; font-weight: 700; color: #070914;
-      background: var(--cyan); padding: 3px 9px; border-radius: 999px; margin-left: 8px;
-      vertical-align: middle;
+    .item-info small { color: var(--muted); display: block; margin-top: 2px; }
+    .pill {
+      display: inline-block; font-size: .72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle;
     }
-    .hidden { display: none !important; }
+    .pill-cyan { background: rgba(0, 242, 254, 0.16); color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.4); }
+    .pill-warn { background: rgba(255, 159, 28, 0.16); color: #ffd188; border: 1px solid rgba(255, 159, 28, 0.4); }
+    .pill-muted { background: rgba(152, 162, 195, 0.14); color: var(--muted); }
+    .item-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside {
+        position: static; height: auto; flex-direction: row; flex-wrap: wrap;
+        align-items: center; border-right: none; border-bottom: 1px solid var(--border);
+        padding: 12px;
+      }
+      .side-brand { width: 100%; padding-bottom: 10px; margin-bottom: 4px; }
+      .nav-btn { width: auto; flex: 1 1 auto; }
+      .side-footer { width: 100%; flex-direction: row; border-top: none; padding-top: 4px; }
+      .main-area { padding: 16px 14px 40px; }
+      .media-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="loginView" class="card login-box">
-      <h1>Play <span>Hub!</span> Admin</h1>
-      <p style="color:var(--muted);font-size:.9rem;margin-bottom:12px;">Inicia sesión con tu correo autorizado.</p>
+
+  <!-- Login -->
+  <div id="loginView" class="login-shell">
+    <div class="login-box">
+      <div class="brand-row">
+        <div class="brand-badge">PH</div>
+        <h1>Play <span>Hub!</span> Admin</h1>
+      </div>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px;">Inicia sesión con tu correo autorizado para gestionar el catálogo.</p>
       <form id="loginForm">
         <label for="email">Correo</label>
         <input id="email" type="email" required placeholder="tu@correo.com" />
@@ -92,162 +221,241 @@
       </form>
       <div id="loginMsg" class="msg err"></div>
     </div>
+  </div>
 
-    <div id="adminView" class="hidden">
+  <!-- Admin -->
+  <div id="adminView" class="app-shell hidden">
+    <aside>
+      <div class="side-brand">
+        <div class="brand-row" style="margin-bottom:0;">
+          <div class="brand-badge">PH</div>
+          <h1>Play <span>Hub!</span></h1>
+        </div>
+        <small id="userEmail"></small>
+      </div>
+      <button class="nav-btn active" data-tab="products" type="button">
+        <span>Productos</span>
+        <span class="nav-count" id="navProdCount">0</span>
+      </button>
+      <button class="nav-btn" data-tab="banners" type="button">
+        <span>Portadas</span>
+        <span class="nav-count" id="navBannerCount">0</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" type="button">
+        <span>Tasa y Logo</span>
+      </button>
+
+      <div class="side-footer">
+        <button id="btnBackup" class="btn btn-sec btn-sm" style="flex:1;" type="button">Respaldo .json</button>
+        <button id="btnLogout" class="btn btn-danger btn-sm" type="button">Salir</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
       <div class="topbar">
         <div>
-          <h1>Panel <span>Play Hub!</span></h1>
-          <small id="userEmail" style="color:var(--muted);"></small>
+          <h1 id="pageHeading">Gestión de <span>Productos</span></h1>
+          <small style="color:var(--muted);">Cambios sincronizados en tiempo real con Supabase.</small>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnBackup" class="btn btn-sec" type="button">Descargar respaldo .json</button>
-          <button id="btnLogout" class="btn btn-danger" type="button">Cerrar sesión</button>
+        <div class="topbar-actions">
+          <a href="index.html" class="btn btn-sec btn-sm" style="text-decoration:none;padding:9px 13px;">Ver catálogo</a>
         </div>
       </div>
 
-      <!-- Tasa y Logo -->
-      <div class="card">
-        <h2>Tasa de cambio y logo de la marca</h2>
-        <div class="row" style="align-items:end;">
-          <div>
-            <label for="rateInput">Tasa actual (sin puntos de miles, ej. 1100)</label>
-            <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" />
-          </div>
-          <div>
-            <button id="btnSaveRate" class="btn" style="width:100%;margin-top:0;" type="button">Guardar tasa</button>
-          </div>
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Productos</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
         </div>
-        <div id="rateMsg" class="msg"></div>
+        <div class="kpi">
+          <div class="kpi-label">Visibles</div>
+          <div class="kpi-val cyan" id="kpiActive">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Con secundaria</div>
+          <div class="kpi-val" id="kpiSec">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Portadas activas</div>
+          <div class="kpi-val" id="kpiBanners">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Tasa USD / Bs.</div>
+          <div class="kpi-val cyan" id="kpiRate">1100</div>
+        </div>
+      </section>
 
-        <div class="media-grid" style="margin-top:16px;">
-          <div>
-            <label for="logoFile">Subir logo (bucket playhub-media)</label>
-            <input id="logoFile" type="file" accept="image/*" />
-            <label for="logoUrl">O pegar enlace directo del logo (https://...)</label>
-            <input id="logoUrl" type="url" placeholder="https://ejemplo.com/logo.png" />
+      <!-- TAB: PRODUCTOS -->
+      <section id="tab-products">
+        <div class="card" id="prodCard">
+          <h2 id="prodFormTitle">Agregar producto al catálogo</h2>
+          <form id="prodForm">
+            <div class="row">
+              <div>
+                <label for="pName">Nombre</label>
+                <input id="pName" required placeholder="Ej: Marvel's Spider-Man 2" />
+              </div>
+              <div>
+                <label for="pCat">Categoría</label>
+                <select id="pCat">
+                  <option value="PS4">PS4</option>
+                  <option value="PS5">PS5</option>
+                  <option value="PS4_PS5">PS4 / PS5</option>
+                  <option value="Steam">Steam</option>
+                  <option value="Streaming">Streaming</option>
+                </select>
+              </div>
+              <div>
+                <label for="pBadge">Etiqueta (opcional)</label>
+                <input id="pBadge" placeholder="Ej: OFERTA / Nuevo" />
+              </div>
+            </div>
+
+            <div class="row" style="align-items:end;">
+              <div>
+                <label for="pPrice1">Precio Principal / Único (USD)</label>
+                <input id="pPrice1" type="number" step="0.01" required placeholder="14.00" />
+              </div>
+              <div id="secStockWrap">
+                <label for="pPrice2">Precio Secundaria (USD)</label>
+                <input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
+                <div class="stock-toggle-box">
+                  <div>
+                    <span>Secundaria disponible</span>
+                    <small id="secStockHint">Si lo apagas o queda vacío, saldrá Sin stock.</small>
+                  </div>
+                  <label class="switch">
+                    <input id="pSecAvailable" type="checkbox" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="media-grid">
+              <div>
+                <label for="pFile">Subir imagen nueva (bucket playhub-media)</label>
+                <input id="pFile" type="file" accept="image/*" />
+                <label for="pUrl">O pegar enlace directo de imagen (https://...)</label>
+                <input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
+              </div>
+              <div class="preview-box">
+                <div class="preview-frame" id="previewFrame">Vista previa 16:10</div>
+                <button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button>
+              </div>
+            </div>
+
+            <label for="pDesc">Descripción breve</label>
+            <textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
+
             <div class="form-actions">
-              <button id="btnSaveLogo" class="btn" type="button">Guardar logo</button>
-              <button id="btnClearLogo" class="btn btn-sec" type="button">Usar logo por defecto</button>
+              <button id="btnSubmitProd" class="btn" type="submit">Guardar producto</button>
+              <button id="btnCancelEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
             </div>
-          </div>
-          <div class="preview-box">
-            <div class="preview-frame logo-frame" id="logoPreviewFrame">Logo</div>
-            <small style="color:var(--muted);text-align:center;">Header 1:1</small>
-          </div>
+          </form>
+          <div id="prodMsg" class="msg"></div>
         </div>
-        <div id="logoMsg" class="msg"></div>
-      </div>
 
-      <!-- Carrusel de Banners -->
-      <div class="card" id="bannerCard">
-        <h2 id="bannerFormTitle">Portadas / Carrusel del catálogo</h2>
-        <form id="bannerForm">
-          <div class="row">
+        <div class="card">
+          <h2>Productos en catálogo</h2>
+          <div class="list-toolbar">
+            <input id="prodSearch" type="search" placeholder="Filtrar por nombre..." />
+            <select id="prodFilterCat">
+              <option value="ALL">Todas las categorías</option>
+              <option value="PS4">PS4</option>
+              <option value="PS5">PS5</option>
+              <option value="PS4_PS5">PS4 / PS5</option>
+              <option value="Steam">Steam</option>
+              <option value="Streaming">Streaming</option>
+            </select>
+          </div>
+          <div id="prodList"></div>
+        </div>
+      </section>
+
+      <!-- TAB: PORTADAS -->
+      <section id="tab-banners" class="hidden">
+        <div class="card" id="bannerCard">
+          <h2 id="bannerFormTitle">Portadas / Carrusel del catálogo</h2>
+          <form id="bannerForm">
+            <div class="row">
+              <div>
+                <label for="bTitle">Título principal</label>
+                <input id="bTitle" required placeholder="Ej: Estrenos PS5 y PS4" />
+              </div>
+              <div>
+                <label for="bOrder">Orden (0, 1, 2...)</label>
+                <input id="bOrder" type="number" value="0" />
+              </div>
+              <div>
+                <label for="bCtaText">Texto del botón</label>
+                <input id="bCtaText" value="Ver catálogo" />
+              </div>
+            </div>
+            <label for="bSubtitle">Texto / subtítulo</label>
+            <input id="bSubtitle" placeholder="Ej: Cuentas verificadas y entrega inmediata." />
+            <label for="bCtaUrl">Enlace del botón (opcional)</label>
+            <input id="bCtaUrl" value="#catalogo" />
+
+            <div class="media-grid">
+              <div>
+                <label for="bFile">Subir imagen de portada (bucket playhub-media)</label>
+                <input id="bFile" type="file" accept="image/*" />
+                <label for="bUrl">O pegar enlace directo de portada (https://...)</label>
+                <input id="bUrl" type="url" placeholder="https://ejemplo.com/banner.jpg" />
+              </div>
+              <div class="preview-box">
+                <div class="preview-frame" id="bannerPreviewFrame">Portada 16:10</div>
+                <button id="btnClearBannerImg" class="btn btn-sec btn-sm" type="button">Limpiar portada</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="btnSubmitBanner" class="btn" type="submit">Guardar portada</button>
+              <button id="btnCancelBannerEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
+            </div>
+          </form>
+          <div id="bannerMsg" class="msg"></div>
+          <div id="bannerList" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TASA Y LOGO -->
+      <section id="tab-settings" class="hidden">
+        <div class="card">
+          <h2>Tasa de cambio y logo de la marca</h2>
+          <div class="row" style="align-items:end;">
             <div>
-              <label for="bTitle">Título principal</label>
-              <input id="bTitle" required placeholder="Ej: Estrenos PS5 y PS4" />
+              <label for="rateInput">Tasa actual (sin puntos de miles, ej. 1100)</label>
+              <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" />
             </div>
             <div>
-              <label for="bOrder">Orden (0, 1, 2...)</label>
-              <input id="bOrder" type="number" value="0" />
-            </div>
-            <div>
-              <label for="bCtaText">Texto del botón</label>
-              <input id="bCtaText" value="Ver catálogo" />
+              <button id="btnSaveRate" class="btn" style="width:100%;margin-top:0;" type="button">Guardar tasa</button>
             </div>
           </div>
-          <label for="bSubtitle">Texto / subtítulo</label>
-          <input id="bSubtitle" placeholder="Ej: Cuentas verificadas y entrega inmediata." />
-          <label for="bCtaUrl">Enlace del botón (opcional)</label>
-          <input id="bCtaUrl" value="#catalogo" />
+          <div id="rateMsg" class="msg"></div>
 
-          <div class="media-grid">
+          <div class="media-grid" style="margin-top:18px;">
             <div>
-              <label for="bFile">Subir imagen de portada (bucket playhub-media)</label>
-              <input id="bFile" type="file" accept="image/*" />
-              <label for="bUrl">O pegar enlace directo de portada (https://...)</label>
-              <input id="bUrl" type="url" placeholder="https://ejemplo.com/banner.jpg" />
+              <label for="logoFile">Subir logo (bucket playhub-media)</label>
+              <input id="logoFile" type="file" accept="image/*" />
+              <label for="logoUrl">O pegar enlace directo del logo (https://...)</label>
+              <input id="logoUrl" type="url" placeholder="https://ejemplo.com/logo.png" />
+              <div class="form-actions">
+                <button id="btnSaveLogo" class="btn" type="button">Guardar logo</button>
+                <button id="btnClearLogo" class="btn btn-sec" type="button">Usar logo por defecto</button>
+              </div>
             </div>
             <div class="preview-box">
-              <div class="preview-frame" id="bannerPreviewFrame">Portada 16:10</div>
-              <button id="btnClearBannerImg" class="btn btn-sec btn-sm" type="button">Limpiar portada</button>
+              <div class="preview-frame logo-frame" id="logoPreviewFrame">Logo</div>
+              <small style="color:var(--muted);text-align:center;">Header 1:1</small>
             </div>
           </div>
-
-          <div class="form-actions">
-            <button id="btnSubmitBanner" class="btn" type="submit">Guardar portada</button>
-            <button id="btnCancelBannerEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
-          </div>
-        </form>
-        <div id="bannerMsg" class="msg"></div>
-        <div id="bannerList" style="margin-top:12px;"></div>
-      </div>
-
-      <!-- Productos -->
-      <div class="card" id="prodCard">
-        <h2 id="prodFormTitle">Agregar producto al catálogo</h2>
-        <form id="prodForm">
-          <div class="row">
-            <div>
-              <label for="pName">Nombre</label>
-              <input id="pName" required placeholder="Ej: Marvel's Spider-Man" />
-            </div>
-            <div>
-              <label for="pCat">Categoría</label>
-              <select id="pCat">
-                <option value="PS4">PS4</option>
-                <option value="PS5">PS5</option>
-                <option value="PS4_PS5">PS4 / PS5</option>
-                <option value="Steam">Steam</option>
-                <option value="Streaming">Streaming</option>
-              </select>
-            </div>
-            <div>
-              <label for="pBadge">Etiqueta (opcional)</label>
-              <input id="pBadge" placeholder="Ej: OFERTA / Nuevo" />
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
-              <label for="pPrice1">Precio Principal / Único (USD)</label>
-              <input id="pPrice1" type="number" step="0.01" required placeholder="14.00" />
-            </div>
-            <div>
-              <label for="pPrice2">Precio Secundaria (USD, opcional)</label>
-              <input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
-            </div>
-          </div>
-
-          <div class="media-grid">
-            <div>
-              <label for="pFile">Subir imagen nueva (bucket playhub-media)</label>
-              <input id="pFile" type="file" accept="image/*" />
-              <label for="pUrl">O pegar enlace directo de imagen (https://...)</label>
-              <input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
-            </div>
-            <div class="preview-box">
-              <div class="preview-frame" id="previewFrame">Vista previa 16:10</div>
-              <button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button>
-            </div>
-          </div>
-
-          <label for="pDesc">Descripción breve</label>
-          <textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
-
-          <div class="form-actions">
-            <button id="btnSubmitProd" class="btn" type="submit">Guardar producto</button>
-            <button id="btnCancelEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
-          </div>
-        </form>
-        <div id="prodMsg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <h2>Productos en catálogo</h2>
-        <div id="prodList"></div>
-      </div>
-    </div>
+          <div id="logoMsg" class="msg"></div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -272,6 +480,59 @@
       if (!el) return;
       el.textContent = text;
       el.className = isErr ? 'msg err' : 'msg';
+    }
+
+    function isConsoleCat(cat) {
+      return cat === 'PS4' || cat === 'PS5' || cat === 'PS4_PS5';
+    }
+
+    function syncSecondaryStockUI() {
+      const cat = document.getElementById('pCat').value;
+      const wrap = document.getElementById('secStockWrap');
+      const price2 = document.getElementById('pPrice2');
+      const avail = document.getElementById('pSecAvailable');
+      const hint = document.getElementById('secStockHint');
+
+      if (!isConsoleCat(cat)) {
+        wrap.classList.add('hidden');
+        price2.value = '';
+        avail.checked = false;
+        return;
+      }
+      wrap.classList.remove('hidden');
+      price2.disabled = !avail.checked;
+      hint.textContent = avail.checked
+        ? 'Si queda vacío o en 0, en el catálogo saldrá Sin stock.'
+        : 'Marcado como Sin stock en Secundaria.';
+    }
+
+    function switchTab(tab) {
+      const headings = {
+        products: 'Gestión de <span>Productos</span>',
+        banners: 'Portadas y <span>Carrusel</span>',
+        settings: 'Tasa y <span>Marca</span>'
+      };
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('tab-products').classList.toggle('hidden', tab !== 'products');
+      document.getElementById('tab-banners').classList.toggle('hidden', tab !== 'banners');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+      document.getElementById('pageHeading').innerHTML = headings[tab] || headings.products;
+    }
+
+    function updateKPIs() {
+      const total = productsCache.length;
+      const active = productsCache.filter(p => p.active).length;
+      const withSec = productsCache.filter(p => isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0).length;
+      const activeBanners = bannersCache.filter(b => b.active).length;
+      const rateVal = document.getElementById('rateInput').value.trim() || '1100';
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiActive').textContent = active;
+      document.getElementById('kpiSec').textContent = withSec;
+      document.getElementById('kpiBanners').textContent = activeBanners;
+      document.getElementById('kpiRate').textContent = rateVal;
+      document.getElementById('navProdCount').textContent = total;
+      document.getElementById('navBannerCount').textContent = bannersCache.length;
     }
 
     function parseRateInput(raw) {
@@ -342,9 +603,11 @@
       editingId = null;
       editingOriginalImage = '';
       document.getElementById('prodForm').reset();
+      document.getElementById('pSecAvailable').checked = true;
       document.getElementById('prodFormTitle').innerHTML = 'Agregar producto al catálogo';
       document.getElementById('btnSubmitProd').textContent = 'Guardar producto';
       document.getElementById('btnCancelEdit').classList.add('hidden');
+      syncSecondaryStockUI();
       updatePreview('');
     }
 
@@ -365,7 +628,9 @@
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('adminView').classList.remove('hidden');
       document.getElementById('userEmail').textContent = user.email;
+      syncSecondaryStockUI();
       await Promise.all([loadConfig(), loadBanners(), loadProducts()]);
+      updateKPIs();
     }
 
     function showLogin() {
@@ -384,6 +649,7 @@
         document.getElementById('logoUrl').value = savedLogoUrl;
         updateLogoPreview(savedLogoUrl);
       }
+      updateKPIs();
     }
 
     async function loadBanners() {
@@ -391,6 +657,7 @@
       const list = document.getElementById('bannerList');
       if (error) { list.textContent = error.message; return; }
       bannersCache = data || [];
+      updateKPIs();
       if (!bannersCache.length) {
         list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin portadas registradas (se usa la portada por defecto).</p>';
         return;
@@ -400,8 +667,9 @@
           <div class="item-left">
             ${b.image_url ? `<img class="item-thumb" src="${b.image_url}" alt="${b.title}" />` : `<div class="item-thumb"></div>`}
             <div class="item-info">
-              <strong>${b.title}</strong> (Orden ${b.sort_order ?? 0})
-              <small>${b.subtitle || ''} · ${b.active ? 'Activa' : 'Oculta'}</small>
+              <strong>${b.title}</strong>
+              <span class="pill ${b.active ? 'pill-cyan' : 'pill-muted'}">${b.active ? 'Activa' : 'Oculta'}</span>
+              <small>Orden ${b.sort_order ?? 0}${b.subtitle ? ' · ' + b.subtitle : ''}</small>
             </div>
           </div>
           <div class="item-actions">
@@ -413,37 +681,65 @@
       `).join('');
     }
 
+    function renderProductsList() {
+      const list = document.getElementById('prodList');
+      const q = (document.getElementById('prodSearch').value || '').trim().toLowerCase();
+      const cat = document.getElementById('prodFilterCat').value;
+
+      const filtered = productsCache.filter(p => {
+        const matchCat = cat === 'ALL' || p.category === cat;
+        const matchName = !q || String(p.name || '').toLowerCase().includes(q);
+        return matchCat && matchName;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<p style="color:var(--muted);padding:8px 0;">No hay productos que coincidan con el filtro.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const isConsole = isConsoleCat(p.category);
+        const hasSec = isConsole && p.price_secondary != null && Number(p.price_secondary) > 0;
+        const secPill = isConsole
+          ? (hasSec
+              ? `<span class="pill pill-cyan">Sec: $${Number(p.price_secondary).toFixed(2)}</span>`
+              : `<span class="pill pill-warn">Sec: Sin stock</span>`)
+          : '';
+
+        return `
+          <div class="item">
+            <div class="item-left">
+              ${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}
+              <div class="item-info">
+                <strong>${p.name}</strong>
+                <span class="pill pill-muted">${p.category}</span>
+                ${secPill}
+                <small>Pri: $${Number(p.price_primary).toFixed(2)} · ${p.active ? 'Visible' : 'Oculto'}${p.badge ? ' · ' + p.badge : ''}</small>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sec btn-sm" onclick="startEdit('${p.id}')">Editar</button>
+              <button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">${p.active ? 'Ocultar' : 'Mostrar'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     async function loadProducts() {
       const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
       const list = document.getElementById('prodList');
       if (error) { list.textContent = error.message; return; }
       productsCache = data || [];
-      if (!productsCache.length) {
-        list.innerHTML = '<p style="color:var(--muted);">Aún no hay productos cargados.</p>';
-        return;
-      }
-      list.innerHTML = productsCache.map(p => `
-        <div class="item">
-          <div class="item-left">
-            ${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}
-            <div class="item-info">
-              <strong>${p.name}</strong> (${p.category}) — $${Number(p.price_primary).toFixed(2)}
-              ${p.price_secondary != null ? `/ $${Number(p.price_secondary).toFixed(2)}` : ''}
-              <small>${p.active ? 'Visible en catálogo' : 'Oculto'}${p.badge ? ' · ' + p.badge : ''}</small>
-            </div>
-          </div>
-          <div class="item-actions">
-            <button class="btn btn-sec btn-sm" onclick="startEdit('${p.id}')">Editar</button>
-            <button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">${p.active ? 'Ocultar' : 'Mostrar'}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
-          </div>
-        </div>
-      `).join('');
+      updateKPIs();
+      renderProductsList();
     }
 
     window.startEditBanner = (id) => {
       const b = bannersCache.find(item => String(item.id) === String(id));
       if (!b) return;
+      switchTab('banners');
       editingBannerId = b.id;
       editingBannerOriginalImage = b.image_url || '';
       document.getElementById('bTitle').value = b.title || '';
@@ -453,11 +749,10 @@
       document.getElementById('bCtaUrl').value = b.cta_url || '#catalogo';
       document.getElementById('bFile').value = '';
       document.getElementById('bUrl').value = b.image_url || '';
-      document.getElementById('bannerFormTitle').innerHTML = `Editando portada <span class="editing-pill">${b.title}</span>`;
+      document.getElementById('bannerFormTitle').innerHTML = `Editando portada <span class="pill pill-cyan">${b.title}</span>`;
       document.getElementById('btnSubmitBanner').textContent = 'Actualizar portada';
       document.getElementById('btnCancelBannerEdit').classList.remove('hidden');
       updateBannerPreview(editingBannerOriginalImage);
-      document.getElementById('bannerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     window.toggleBanner = async (id, nextState) => {
@@ -477,20 +772,26 @@
     window.startEdit = (id) => {
       const p = productsCache.find(item => String(item.id) === String(id));
       if (!p) return;
+      switchTab('products');
       editingId = p.id;
       editingOriginalImage = p.image_url || '';
       document.getElementById('pName').value = p.name || '';
       document.getElementById('pCat').value = p.category || 'PS4';
       document.getElementById('pBadge').value = p.badge || '';
       document.getElementById('pPrice1').value = p.price_primary ?? '';
-      document.getElementById('pPrice2').value = p.price_secondary ?? '';
+
+      const hasSec = isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0;
+      document.getElementById('pSecAvailable').checked = hasSec;
+      document.getElementById('pPrice2').value = hasSec ? p.price_secondary : '';
+      syncSecondaryStockUI();
+
       document.getElementById('pFile').value = '';
       document.getElementById('pUrl').value = p.image_url || '';
       document.getElementById('pDesc').value = p.description || '';
-      document.getElementById('prodFormTitle').innerHTML = `Editando producto <span class="editing-pill">${p.name}</span>`;
+      document.getElementById('prodFormTitle').innerHTML = `Editando producto <span class="pill pill-cyan">${p.name}</span>`;
       document.getElementById('btnSubmitProd').textContent = 'Actualizar producto';
       document.getElementById('btnCancelEdit').classList.remove('hidden');
-      setMsg('prodMsg', 'Modifica los campos que necesites y pulsa "Actualizar producto".');
+      setMsg('prodMsg', 'Modifica los campos y pulsa "Actualizar producto".');
       updatePreview(editingOriginalImage);
       document.getElementById('prodCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
@@ -512,6 +813,21 @@
     document.addEventListener('DOMContentLoaded', async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) showAdmin(session.user);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        on(btn, 'click', () => switchTab(btn.dataset.tab));
+      });
+
+      on(document.getElementById('pCat'), 'change', syncSecondaryStockUI);
+      on(document.getElementById('pSecAvailable'), 'change', () => {
+        if (!document.getElementById('pSecAvailable').checked) {
+          document.getElementById('pPrice2').value = '';
+        }
+        syncSecondaryStockUI();
+      });
+
+      on(document.getElementById('prodSearch'), 'input', renderProductsList);
+      on(document.getElementById('prodFilterCat'), 'change', renderProductsList);
 
       on(document.getElementById('logoFile'), 'change', () => updateLogoPreview(savedLogoUrl));
       on(document.getElementById('logoUrl'), 'input', () => updateLogoPreview(''));
@@ -615,6 +931,7 @@
         const { error } = await sb.from('store_config').update({ rate, updated_at: new Date().toISOString() }).eq('id', 1);
         if (error) return setMsg('rateMsg', error.message, true);
         document.getElementById('rateInput').value = String(rate);
+        updateKPIs();
         setMsg('rateMsg', `Tasa actualizada correctamente (${rate}).`);
       });
 
@@ -629,12 +946,18 @@
         } catch (err) {
           return setMsg('prodMsg', 'Error subiendo imagen: ' + err.message, true);
         }
+
+        const cat = document.getElementById('pCat').value;
+        const secAvail = isConsoleCat(cat) && document.getElementById('pSecAvailable').checked;
+        const rawSec = Number(document.getElementById('pPrice2').value);
+        const priceSecondary = secAvail && Number.isFinite(rawSec) && rawSec > 0 ? rawSec : null;
+
         const payload = {
           name: document.getElementById('pName').value.trim(),
-          category: document.getElementById('pCat').value,
+          category: cat,
           badge: document.getElementById('pBadge').value.trim(),
           price_primary: Number(document.getElementById('pPrice1').value),
-          price_secondary: document.getElementById('pPrice2').value ? Number(document.getElementById('pPrice2').value) : null,
+          price_secondary: priceSecondary,
           description: document.getElementById('pDesc').value.trim(),
           image_url
         };
