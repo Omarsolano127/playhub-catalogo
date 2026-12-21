@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play Hub! | Catálogo Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -37,12 +40,19 @@
       max-width: 1200px; margin: 0 auto; padding: 14px 18px;
       display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-    .brand-logo-img {
-      width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
-      border: 1px solid rgba(0,242,254,.35); display: none;
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px;
+      text-decoration: none; color: var(--text); white-space: nowrap;
     }
-    .brand-text { font-weight: 800; font-size: 1.2rem; letter-spacing: .3px; }
+    .brand-logo-img {
+      height: 36px; width: auto; max-width: 54px; object-fit: contain;
+      display: none; filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.25));
+    }
+    .brand-text {
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      font-weight: 900; font-size: 1.22rem; letter-spacing: 0.03em;
+      text-transform: uppercase; line-height: 1;
+    }
     .brand-text span { color: var(--cyan); }
     .controls {
       position: relative;
@@ -318,6 +328,7 @@
     .price-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
     .price-old { font-size: .82rem; color: var(--muted); text-decoration: line-through; margin-right: 6px; }
     .price-val { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .price-out { color: var(--offer); font-size: 1.05rem; }
     .curr-pill {
       font-size: .72rem; font-weight: 800; color: var(--cyan);
       background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.35);
@@ -329,6 +340,9 @@
       flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       background: var(--wa); color: #052211; font-weight: 800; font-size: .88rem;
       text-decoration: none; border-radius: 10px; padding: 10px 12px;
+    }
+    .btn-wa.is-out {
+      background: #1a2142; color: #ffd188; border: 1px solid rgba(255, 159, 28, 0.45);
     }
     .btn-ig {
       width: 42px; display: inline-flex; align-items: center; justify-content: center;
@@ -345,10 +359,10 @@
       box-shadow: 0 8px 24px rgba(37, 211, 102, .35);
     }
 
-    /* Estructura móvil: 1) Barra de búsqueda arriba, 2) Publicidad compacta, 3) Contenido */
     @media (max-width: 768px) {
       .header-inner { padding: 10px 14px; gap: 8px; }
       .brand { order: 1; }
+      .brand-text { font-size: 1.05rem; }
       .currency-toggle { order: 2; }
       .controls { order: 3; flex: 1 1 100%; max-width: 100%; justify-content: stretch; }
       .search-wrap { min-width: 0; }
@@ -360,12 +374,9 @@
       .hero-overlay { padding: 14px 42px; }
       .hero-text-wrap {
         background: rgba(7, 9, 20, 0.76);
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        box-shadow: none;
-        border-radius: 16px;
-        padding: 10px 14px;
-        max-height: 155px;
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+        box-shadow: none; border-radius: 16px;
+        padding: 10px 14px; max-height: 155px;
       }
       .hero h1 { font-size: 1.15rem; margin-bottom: 4px; }
       .hero p { font-size: .8rem; margin-bottom: 8px; -webkit-line-clamp: 2; }
@@ -375,21 +386,12 @@
       .hero-arrow.next { right: 8px; }
 
       body.is-searching .hero {
-        height: 0;
-        min-height: 0;
-        margin-bottom: 0;
-        border-width: 0;
-        opacity: 0;
-        pointer-events: none;
+        height: 0; min-height: 0; margin-bottom: 0; border-width: 0; opacity: 0; pointer-events: none;
       }
 
       .filters {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding-bottom: 4px;
-        margin-bottom: 12px;
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; padding-bottom: 4px; margin-bottom: 12px;
       }
       .filters::-webkit-scrollbar { display: none; }
       .filter-btn { flex: 0 0 auto; padding: 7px 13px; font-size: .82rem; }
@@ -409,17 +411,16 @@
     <div class="header-inner">
       <a href="#catalogo" class="brand">
         <img id="brandLogoImg" class="brand-logo-img" src="" alt="Logo Play Hub!" />
-        <svg id="brandLogoSvg" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="10" fill="url(#phGrad)"/>
-          <path d="M11 22c-1.8 0-3-1.4-2.7-3.2l.8-4.3C9.4 12.9 10.8 12 12.4 12h11.2c1.6 0 3 .9 3.3 2.5l.8 4.3c.3 1.8-.9 3.2-2.7 3.2-1 0-1.9-.5-2.5-1.3l-.9-1.2h-7.2l-.9 1.2c-.6.8-1.5 1.3-2.5 1.3Z" stroke="#070914" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle cx="22.8" cy="15.8" r="1.2" fill="#070914"/>
-          <circle cx="24.8" cy="17.8" r="1.2" fill="#070914"/>
+        <svg id="brandLogoSvg" width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="phGrad" x1="0" y1="0" x2="36" y2="36">
-              <stop stop-color="#00f2fe"/>
-              <stop offset="1" stop-color="#8a2be2"/>
+            <linearGradient id="phArcGrad" x1="4" y1="6" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8a2be2" />
+              <stop offset="55%" stop-color="#4d6bff" />
+              <stop offset="100%" stop-color="#00f2fe" />
             </linearGradient>
           </defs>
+          <path d="M9 33V8h11.5c5.8 0 9.7 3.5 9.7 8.6 0 5.3-4 8.7-9.8 8.7H15v7.7H9Zm6-13.2h5.1c2.5 0 4.1-1.3 4.1-3.2 0-1.9-1.6-3.1-4.1-3.1H15v6.3Z" fill="url(#phArcGrad)" />
+          <path d="M5 24.5C7.5 15.2 21.5 10.5 36.5 11.8c-8.2 2.4-18.8 6.8-25.6 15.9-1.2 1.6-2.2 2.7-3.2 3.1-1.4-1.5-2.3-3.6-2.7-6.3Z" fill="#00f2fe" opacity="0.92" />
         </svg>
         <div class="brand-text">Play <span>Hub!</span></div>
       </a>
@@ -526,7 +527,7 @@
         description: 'Cacería en mundo abierto con cooperativo fluido, nuevas armas y monstruos templados.',
         badge: 'Top Ventas',
         price_primary: 28.00,
-        price_secondary: 16.00,
+        price_secondary: null,
         image_url: ''
       },
       {
@@ -551,27 +552,6 @@
         image_url: ''
       },
       {
-        id: 'demo-fc26',
-        name: 'EA Sports FC 26',
-        category: 'PS4_PS5',
-        description: 'Modo Carrera, torneos y plantillas actualizadas con soporte retrocompatible en consola.',
-        badge: 'Nuevo',
-        price_primary: 24.00,
-        price_secondary: 13.00,
-        image_url: ''
-      },
-      {
-        id: 'demo-liesofp',
-        name: 'Lies of P',
-        category: 'PS4',
-        description: 'Action-RPG oscuro con combinación de armas y desvío exigente.',
-        badge: 'Temporada · Rebaja',
-        price_primary: 16.00,
-        price_secondary: 9.00,
-        compare_at_price: 21.00,
-        image_url: ''
-      },
-      {
         id: 'demo-metroex',
         name: 'Metro Exodus',
         category: 'Steam',
@@ -582,43 +562,12 @@
         image_url: ''
       },
       {
-        id: 'demo-steam-palworld',
-        name: 'Palworld (Steam)',
-        category: 'Steam',
-        description: 'Captura criaturas, automatiza bases y explora en solitario o cooperativo en PC.',
-        badge: 'Promo Steam',
-        price_primary: 11.00,
-        price_secondary: null,
-        compare_at_price: 15.00,
-        image_url: ''
-      },
-      {
-        id: 'demo-steam-sekiro',
-        name: 'Sekiro: Shadows Die Twice',
-        category: 'Steam',
-        description: 'Duelos de katanas de precisión milimétrica en el Japón feudal; acceso Steam.',
-        badge: 'Clásico',
-        price_primary: 15.00,
-        price_secondary: null,
-        image_url: ''
-      },
-      {
         id: 'demo-netflix',
         name: 'Netflix Perfil 4K',
         category: 'Streaming',
         description: 'Perfil individual protegido con PIN para 30 días de series y películas en UHD.',
         badge: '30 Días',
         price_primary: 4.50,
-        price_secondary: null,
-        image_url: ''
-      },
-      {
-        id: 'demo-spotify',
-        name: 'Spotify Premium Individual',
-        category: 'Streaming',
-        description: 'Música sin anuncios y descargas offline para tus sesiones de juego o ruta.',
-        badge: 'Mensual',
-        price_primary: 3.50,
         price_secondary: null,
         image_url: ''
       }
@@ -653,6 +602,26 @@
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .trim();
+    }
+
+    function isConsoleCategory(product) {
+      return product.category === 'PS4' || product.category === 'PS5' || product.category === 'PS4_PS5';
+    }
+
+    function hasSecondaryStock(product) {
+      return isConsoleCategory(product) && product.price_secondary != null && Number(product.price_secondary) > 0;
+    }
+
+    function getActivePrice(product) {
+      const key = String(product.id || product.name);
+      const isConsole = isConsoleCategory(product);
+      if (isConsole && selectedEdition[key] === 'SEC') {
+        if (!hasSecondaryStock(product)) {
+          return { amount: null, label: 'Secundaria', inStock: false };
+        }
+        return { amount: Number(product.price_secondary), label: 'Secundaria', inStock: true };
+      }
+      return { amount: Number(product.price_primary), label: isConsole ? 'Principal' : 'Único', inStock: true };
     }
 
     function findMatchingProduct(bannerTitle) {
@@ -748,25 +717,14 @@
       }
     }
 
-    function hasConsoleEditions(product) {
-      const isConsole = product.category === 'PS4' || product.category === 'PS5' || product.category === 'PS4_PS5';
-      return isConsole && product.price_secondary != null && Number(product.price_secondary) > 0;
-    }
-
-    function getActivePrice(product) {
-      const key = String(product.id || product.name);
-      if (hasConsoleEditions(product) && selectedEdition[key] === 'SEC') {
-        return { amount: Number(product.price_secondary), label: 'Secundaria' };
-      }
-      return { amount: Number(product.price_primary), label: hasConsoleEditions(product) ? 'Principal' : 'Único' };
-    }
-
     function buildWhatsAppUrl(product) {
       const cat = CATEGORY_LABELS[product.category] || product.category;
       const active = getActivePrice(product);
-      const editionText = hasConsoleEditions(product) ? ` (${active.label})` : '';
+      const editionText = isConsoleCategory(product) ? ` (${active.label})` : '';
       const offerTag = isOfferProduct(product) ? ' [OFERTA]' : '';
-      const msg = `Hola Play Hub! Me interesa ${product.name}${editionText}${offerTag} en ${cat}, precio ${formatPrice(active.amount)}. ¿Lo tienen disponible?`;
+      const msg = active.inStock
+        ? `Hola Play Hub! Me interesa ${product.name}${editionText}${offerTag} en ${cat}, precio ${formatPrice(active.amount)}. ¿Lo tienen disponible?`
+        : `Hola Play Hub! Vi ${product.name}${editionText} en ${cat} sin stock por ahora. ¿Cuándo tendrían disponibilidad?`;
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -819,6 +777,7 @@
         const key = String(p.id || p.name);
         const cat = CATEGORY_LABELS[p.category] || p.category;
         const active = getActivePrice(p);
+        const priceTxt = active.inStock ? formatPrice(active.amount) : 'Sin stock';
         const thumb = p.image_url
           ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy" />`
           : `<span>${cat}</span>`;
@@ -829,7 +788,7 @@
               <div class="search-name">${p.name}</div>
               <div class="search-sub">Disponible · ${cat}</div>
             </div>
-            <div class="search-price">${formatPrice(active.amount)}</div>
+            <div class="search-price">${priceTxt}</div>
           </button>
         `;
       }).join('');
@@ -984,11 +943,11 @@
         const key = String(p.id || p.name);
         const cat = CATEGORY_LABELS[p.category] || p.category;
         const offer = isOfferProduct(p);
-        const showSwitch = hasConsoleEditions(p);
+        const showSwitch = isConsoleCategory(p);
         const ed = selectedEdition[key] || 'PRI';
         const active = getActivePrice(p);
         const comparePrice = Number(p.compare_at_price || 0);
-        const oldPriceHtml = (ed === 'PRI' && comparePrice > active.amount)
+        const oldPriceHtml = (active.inStock && ed === 'PRI' && comparePrice > active.amount)
           ? `<span class="price-old">${formatPrice(comparePrice)}</span>`
           : '';
 
@@ -998,6 +957,11 @@
             <button type="button" class="edition-btn ${ed === 'SEC' ? 'active' : ''}" data-key="${key}" data-ed="SEC">Secundaria</button>
           </div>
         ` : '';
+
+        const priceDisplay = active.inStock
+          ? `${oldPriceHtml}${formatPrice(active.amount)}`
+          : `<span class="price-out">Sin stock</span>`;
+        const waLabel = active.inStock ? 'Pedir por WhatsApp' : 'Consultar disponibilidad';
 
         const imgHtml = p.image_url
           ? `<img class="card-img" src="${p.image_url}" alt="${p.name}" loading="lazy" />`
@@ -1018,14 +982,14 @@
               ${switchHtml}
               <div class="price-box">
                 <div>
-                  <div class="price-label">${offer ? 'Precio de oferta' : 'Precio'}</div>
-                  <div class="price-val">${oldPriceHtml}${formatPrice(active.amount)}</div>
+                  <div class="price-label">${!active.inStock ? 'Disponibilidad' : (offer ? 'Precio de oferta' : 'Precio')}</div>
+                  <div class="price-val">${priceDisplay}</div>
                 </div>
                 <span class="curr-pill">${currency === 'USD' ? 'USD' : 'Bs.'}</span>
               </div>
               <div class="actions">
-                <a class="btn-wa" href="${buildWhatsAppUrl(p)}" target="_blank" rel="noopener noreferrer">
-                  Pedir por WhatsApp
+                <a class="btn-wa ${active.inStock ? '' : 'is-out'}" href="${buildWhatsAppUrl(p)}" target="_blank" rel="noopener noreferrer">
+                  ${waLabel}
                 </a>
                 <a class="btn-ig" href="https://instagram.com/${INSTAGRAM_USER}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                   IG
