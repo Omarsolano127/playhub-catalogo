@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Hub! | Catálogo Digital</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070914;
+      --card: #0f1428;
+      --card-border: #1e2749;
+      --cyan: #00f2fe;
+      --violet: #8a2be2;
+      --wa: #25D366;
+      --text: #f3f6ff;
+      --muted: #98a2c3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, rgba(138,43,226,.14), transparent 35%),
+                  radial-gradient(circle at top left, rgba(0,242,254,.10), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 9, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .brand-logo-img {
+      width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
+      border: 1px solid rgba(0,242,254,.35); display: none;
+    }
+    .brand-text { font-weight: 800; font-size: 1.2rem; letter-spacing: .3px; }
+    .brand-text span { color: var(--cyan); }
+    .controls { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 520px; justify-content: flex-end; }
+    .search-box {
+      flex: 1; min-width: 160px;
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: .92rem;
+    }
+    .search-box:focus { outline: none; border-color: var(--cyan); }
+    .currency-toggle {
+      display: flex; background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 10px; overflow: hidden;
+    }
+    .currency-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 12px; font-weight: 700; font-size: .85rem; cursor: pointer;
+    }
+    .currency-btn.active {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070914;
+    }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 18px; }
+
+    .hero {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--card-border); background: var(--card);
+      min-height: 260px; display: flex; align-items: center; margin-bottom: 22px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 1;
+      transition: opacity .3s ease;
+    }
+    .hero-overlay {
+      position: relative; z-index: 2; padding: 34px 66px;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      background: none;
+    }
+    .hero-text-wrap {
+      display: flex; flex-direction: column; align-items: flex-start;
+      max-width: 560px;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95));
+    }
+    .hero h1 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 10px; line-height: 1.15;
+      color: #ffffff;
+      text-shadow:
+        0 0 2px #000000,
+        0 2px 10px rgba(0, 0, 0, 0.98),
+        0 6px 24px rgba(0, 0, 0, 0.92);
+    }
+    .hero p {
+      color: #f8fafc; margin-bottom: 18px; font-size: .98rem; line-height: 1.45;
+      max-width: 490px;
+      text-shadow:
+        0 0 2px #000000,
+        0 2px 12px rgba(0, 0, 0, 0.98);
+    }
+    .hero-cta {
+      display: inline-block; padding: 10px 18px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070914; font-weight: 800; text-decoration: none; font-size: .9rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+    .hero-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.22); background: rgba(7,9,20,.72);
+      color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-arrow:hover { border-color: var(--cyan); color: var(--cyan); }
+    .hero-arrow.prev { left: 12px; }
+    .hero-arrow.next { right: 12px; }
+    .hero-dots {
+      position: absolute; bottom: 12px; right: 18px; z-index: 3; display: flex; gap: 6px;
+    }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.35);
+      border: none; cursor: pointer;
+    }
+    .dot.active { background: var(--cyan); width: 22px; border-radius: 99px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .filter-btn {
+      background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
+      padding: 8px 15px; border-radius: 999px; font-size: .88rem; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn.active {
+      color: #070914; border-color: transparent;
+      background: linear-gradient(135deg, var(--cyan), #4facfe);
+    }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(0,242,254,.55); }
+    .card-img-wrap { position: relative; aspect-ratio: 16 / 10; background: #141a35; overflow: hidden; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(138,43,226,.92); color: #fff; font-size: .72rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .cat-tag {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(7,9,20,.85); border: 1px solid var(--card-border);
+      color: var(--cyan); font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    }
+    .card-body { padding: 15px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .card-desc { font-size: .86rem; color: var(--muted); line-height: 1.4; flex: 1; }
+
+    .edition-switch {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #080b18; border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .edition-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 7px 8px; border-radius: 8px; font-size: .8rem; font-weight: 700; cursor: pointer;
+    }
+    .edition-btn.active {
+      background: rgba(0, 242, 254, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 242, 254, 0.45);
+    }
+
+    .price-box { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 2px; }
+    .price-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+    .price-val { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .curr-pill {
+      font-size: .72rem; font-weight: 800; color: var(--cyan);
+      background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.35);
+      padding: 3px 7px; border-radius: 6px;
+    }
+
+    .actions { display: flex; gap: 8px; margin-top: 4px; }
+    .btn-wa {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      background: var(--wa); color: #052211; font-weight: 800; font-size: .88rem;
+      text-decoration: none; border-radius: 10px; padding: 10px 12px;
+    }
+    .btn-ig {
+      width: 42px; display: inline-flex; align-items: center; justify-content: center;
+      background: #1a2142; border: 1px solid var(--card-border); color: var(--text);
+      border-radius: 10px; text-decoration: none;
+    }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); }
+
+    .wa-float {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--wa); color: #052211; font-weight: 800; font-size: .92rem;
+      text-decoration: none; padding: 12px 18px; border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, .35);
+    }
+    @media (max-width: 600px) {
+      .hero-overlay { padding: 26px 54px; }
+      .wa-float span { display: none; }
+      .wa-float { padding: 14px; border-radius: 50%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="#catalogo" class="brand">
+        <img id="brandLogoImg" class="brand-logo-img" src="" alt="Logo Play Hub!" />
+        <svg id="brandLogoSvg" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#phGrad)"/>
+          <path d="M11 22c-1.8 0-3-1.4-2.7-3.2l.8-4.3C9.4 12.9 10.8 12 12.4 12h11.2c1.6 0 3 .9 3.3 2.5l.8 4.3c.3 1.8-.9 3.2-2.7 3.2-1 0-1.9-.5-2.5-1.3l-.9-1.2h-7.2l-.9 1.2c-.6.8-1.5 1.3-2.5 1.3Z" stroke="#070914" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="22.8" cy="15.8" r="1.2" fill="#070914"/>
+          <circle cx="24.8" cy="17.8" r="1.2" fill="#070914"/>
+          <defs>
+            <linearGradient id="phGrad" x1="0" y1="0" x2="36" y2="36">
+              <stop stop-color="#00f2fe"/>
+              <stop offset="1" stop-color="#8a2be2"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="brand-text">Play <span>Hub!</span></div>
+      </a>
+
+      <div class="controls">
+        <input id="searchInput" class="search-box" type="search" placeholder="Buscar juego o servicio..." />
+        <div class="currency-toggle" role="group" aria-label="Moneda">
+          <button id="btnUSD" class="currency-btn active" type="button">USD</button>
+          <button id="btnBS" class="currency-btn" type="button">Bs.</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <img id="heroBg" class="hero-bg" src="" alt="" style="display:none;" />
+      <button id="heroPrev" class="hero-arrow prev" type="button" aria-label="Banner anterior">‹</button>
+      <div class="hero-overlay">
+        <div class="hero-text-wrap">
+          <h1 id="heroTitle">Tu próxima aventura gamer empieza aquí</h1>
+          <p id="heroSubtitle">Cuentas digitales PS4, PS5, Steam y perfiles de streaming con entrega guiada.</p>
+          <a id="heroCta" class="hero-cta" href="#catalogo">Ver catálogo</a>
+        </div>
+      </div>
+      <button id="heroNext" class="hero-arrow next" type="button" aria-label="Siguiente banner">›</button>
+      <div class="hero-dots" id="heroDots"></div>
+    </section>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="ALL" type="button">Todos</button>
+      <button class="filter-btn" data-cat="PS4" type="button">PS4</button>
+      <button class="filter-btn" data-cat="PS5" type="button">PS5</button>
+      <button class="filter-btn" data-cat="PS4_PS5" type="button">PS4 / PS5</button>
+      <button class="filter-btn" data-cat="Steam" type="button">Steam</button>
+      <button class="filter-btn" data-cat="Streaming" type="button">Streaming</button>
+    </div>
+
+    <section id="catalogo" class="grid"></section>
+  </main>
+
+  <a id="waFloat" class="wa-float" href="#" target="_blank" rel="noopener noreferrer">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.3 1.2-1.8 1.2-.5 0-1 .2-3.4-.8-2.8-1.2-4.6-4.1-4.8-4.3-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .5 0 .7.6l1 2.4c.1.2.1.4 0 .6l-.4.6-.4.5c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.8-1c.2-.3.4-.2.7-.1l2.2 1c.3.1.5.2.6.4 0 .2 0 .8-.2 1.3Z"/>
+    </svg>
+    <span>¿Dudas? Escríbenos</span>
+  </a>
+
+  <script>
+    const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
+    const WHATSAPP_NUMBER = '584120000000';
+    const INSTAGRAM_USER = 'playhub_gamer';
+
+    const FALLBACK_BANNERS = [
+      {
+        title: 'Cacerías y estrenos sin freno',
+        subtitle: 'Monster Hunter Wilds, God of War Ragnarök y cuentas PS4/PS5 listas para jugar.',
+        cta_text: 'Explorar PS4 / PS5',
+        cta_url: '#catalogo',
+        image_url: ''
+      },
+      {
+        title: 'Biblioteca PC en Steam al instante',
+        subtitle: 'Acción, survival y RPGs seleccionados para tu equipo.',
+        cta_text: 'Ver catálogo',
+        cta_url: '#catalogo',
+        image_url: ''
+      },
+      {
+        title: 'Series, fútbol y maratones',
+        subtitle: 'Perfiles de streaming configurados para acompañar tus partidas.',
+        cta_text: 'Ver ofertas',
+        cta_url: '#catalogo',
+        image_url: ''
+      }
+    ];
+
+    const FALLBACK_PRODUCTS = [
+      {
+        id: 'demo-mhwilds',
+        name: 'Monster Hunter Wilds',
+        category: 'PS5',
+        description: 'Cacería en mundo abierto con cooperativo fluido, nuevas armas y monstruos templados.',
+        badge: 'Top Ventas',
+        price_primary: 28.00,
+        price_secondary: 16.00,
+        image_url: ''
+      },
+      {
+        id: 'demo-gowr',
+        name: 'God of War Ragnarök',
+        category: 'PS4_PS5',
+        description: 'Kratos y Atreus a través de los Nueve Reinos con combate visceral y mejora de generación.',
+        badge: 'Destacado',
+        price_primary: 22.00,
+        price_secondary: 12.00,
+        image_url: ''
+      },
+      {
+        id: 'demo-spiderman2',
+        name: "Marvel's Spider-Man 2",
+        category: 'PS5',
+        description: 'Alterna entre Peter Parker y Miles Morales en una Nueva York ampliada con viajes rápidos.',
+        badge: 'OFERTA',
+        price_primary: 25.00,
+        price_secondary: 14.00,
+        image_url: ''
+      },
+      {
+        id: 'demo-fc26',
+        name: 'EA Sports FC 26',
+        category: 'PS4_PS5',
+        description: 'Modo Carrera, torneos y plantillas actualizadas con soporte retrocompatible en consola.',
+        badge: 'Nuevo',
+        price_primary: 24.00,
+        price_secondary: 13.00,
+        image_url: ''
+      },
+      {
+        id: 'demo-liesofp',
+        name: 'Lies of P',
+        category: 'PS4',
+        description: 'Action-RPG oscuro inspirado en pinocho con combinación de armas y desvío exigente.',
+        badge: 'Soulslike',
+        price_primary: 16.00,
+        price_secondary: 9.00,
+        image_url: ''
+      },
+      {
+        id: 'demo-metroex',
+        name: 'Metro Exodus',
+        category: 'Steam',
+        description: 'Supervivencia atmosférica en tren por la Rusia postapocalíptica; cuenta Steam compartida.',
+        badge: 'PC Steam',
+        price_primary: 9.00,
+        price_secondary: null,
+        image_url: ''
+      },
+      {
+        id: 'demo-steam-palworld',
+        name: 'Palworld (Steam)',
+        category: 'Steam',
+        description: 'Captura criaturas, automatiza bases y explora en solitario o cooperativo en PC.',
+        badge: 'Tendencia',
+        price_primary: 11.00,
+        price_secondary: null,
+        image_url: ''
+      },
+      {
+        id: 'demo-steam-sekiro',
+        name: 'Sekiro: Shadows Die Twice',
+        category: 'Steam',
+        description: 'Duelos de katanas de precisión milimétrica en el Japón feudal; acceso Steam.',
+        badge: 'Clásico',
+        price_primary: 15.00,
+        price_secondary: null,
+        image_url: ''
+      },
+      {
+        id: 'demo-netflix',
+        name: 'Netflix Perfil 4K',
+        category: 'Streaming',
+        description: 'Perfil individual protegido con PIN para 30 días de series y películas en UHD.',
+        badge: '30 Días',
+        price_primary: 4.50,
+        price_secondary: null,
+        image_url: ''
+      },
+      {
+        id: 'demo-spotify',
+        name: 'Spotify Premium Individual',
+        category: 'Streaming',
+        description: 'Música sin anuncios y descargas offline para tus sesiones de juego o ruta.',
+        badge: 'Mensual',
+        price_primary: 3.50,
+        price_secondary: null,
+        image_url: ''
+      }
+    ];
+
+    const CATEGORY_LABELS = {
+      PS4: 'PS4', PS5: 'PS5', PS4_PS5: 'PS4 / PS5', Steam: 'Steam', Streaming: 'Streaming'
+    };
+
+    let sb = null;
+    let exchangeRate = 1100;
+    let currency = 'USD';
+    let currentCategory = 'ALL';
+    let allProducts = [];
+    let allBanners = [];
+    let bannerIndex = 0;
+    let carouselTimer = null;
+    const selectedEdition = {};
+
+    function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+
+    function normalizeRate(val) {
+      if (typeof val === 'number') return Number.isFinite(val) && val > 0 ? val : 1100;
+      const cleaned = String(val ?? '').trim().replace(/\s+/g, '');
+      if (!cleaned) return 1100;
+      let parsed = NaN;
+      if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) parsed = Number(cleaned.replace(/\./g, ''));
+      else if (cleaned.includes(',') && !cleaned.includes('.')) parsed = Number(cleaned.replace(',', '.'));
+      else if (cleaned.includes('.') && cleaned.includes(',')) parsed = Number(cleaned.replace(/\./g, '').replace(',', '.'));
+      else parsed = Number(cleaned);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 1100;
+    }
+
+    function formatPrice(usdAmount) {
+      const num = Number(usdAmount || 0);
+      if (currency === 'USD') return '$' + num.toFixed(2);
+      const bs = num * normalizeRate(exchangeRate);
+      return 'Bs. ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function applyBrandLogo(logoUrl) {
+      const img = document.getElementById('brandLogoImg');
+      const svg = document.getElementById('brandLogoSvg');
+      if (logoUrl) {
+        img.src = logoUrl;
+        img.style.display = 'block';
+        img.onerror = () => {
+          img.style.display = 'none';
+          if (svg) svg.style.display = 'block';
+        };
+        if (svg) svg.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        if (svg) svg.style.display = 'block';
+      }
+    }
+
+    function hasConsoleEditions(product) {
+      const isConsole = product.category === 'PS4' || product.category === 'PS5' || product.category === 'PS4_PS5';
+      return isConsole && product.price_secondary != null && Number(product.price_secondary) > 0;
+    }
+
+    function getActivePrice(product) {
+      const key = String(product.id || product.name);
+      if (hasConsoleEditions(product) && selectedEdition[key] === 'SEC') {
+        return { amount: Number(product.price_secondary), label: 'Secundaria' };
+      }
+      return { amount: Number(product.price_primary), label: hasConsoleEditions(product) ? 'Principal' : 'Único' };
+    }
+
+    function buildWhatsAppUrl(product) {
+      const cat = CATEGORY_LABELS[product.category] || product.category;
+      const active = getActivePrice(product);
+      const editionText = hasConsoleEditions(product) ? ` (${active.label})` : '';
+      const msg = `Hola Play Hub! Me interesa ${product.name}${editionText} en ${cat}, precio ${formatPrice(active.amount)}. ¿Lo tienen disponible?`;
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function stepBanner(delta) {
+      const list = allBanners.length ? allBanners : FALLBACK_BANNERS;
+      if (list.length <= 1) return;
+      bannerIndex = (bannerIndex + delta + list.length) % list.length;
+      renderBanner();
+    }
+
+    function startAutoCarousel() {
+      clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        if (allBanners.length > 1) stepBanner(1);
+      }, 6000);
+    }
+
+    function renderBanner() {
+      const list = allBanners.length ? allBanners : FALLBACK_BANNERS;
+      const b = list[bannerIndex % list.length];
+      document.getElementById('heroTitle').textContent = b.title || '';
+      document.getElementById('heroSubtitle').textContent = b.subtitle || '';
+      const cta = document.getElementById('heroCta');
+      cta.textContent = b.cta_text || 'Ver catálogo';
+      cta.href = b.cta_url || '#catalogo';
+      const bg = document.getElementById('heroBg');
+      if (b.image_url) { bg.src = b.image_url; bg.style.display = 'block'; }
+      else { bg.style.display = 'none'; }
+
+      const showArrows = list.length > 1;
+      document.getElementById('heroPrev').style.display = showArrows ? 'flex' : 'none';
+      document.getElementById('heroNext').style.display = showArrows ? 'flex' : 'none';
+
+      const dots = document.getElementById('heroDots');
+      dots.innerHTML = showArrows
+        ? list.map((_, i) => `<button class="dot ${i === bannerIndex ? 'active' : ''}" data-idx="${i}" type="button"></button>`).join('')
+        : '';
+      dots.querySelectorAll('.dot').forEach(btn => {
+        on(btn, 'click', () => {
+          bannerIndex = Number(btn.dataset.idx);
+          renderBanner();
+          startAutoCarousel();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const grid = document.getElementById('catalogo');
+      const filtered = allProducts.filter(p => {
+        const matchCat = currentCategory === 'ALL' || p.category === currentCategory;
+        const matchText = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">No se encontraron productos para esta búsqueda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const key = String(p.id || p.name);
+        const cat = CATEGORY_LABELS[p.category] || p.category;
+        const showSwitch = hasConsoleEditions(p);
+        const ed = selectedEdition[key] || 'PRI';
+        const active = getActivePrice(p);
+
+        const switchHtml = showSwitch ? `
+          <div class="edition-switch" role="group" aria-label="Tipo de cuenta">
+            <button type="button" class="edition-btn ${ed === 'PRI' ? 'active' : ''}" data-key="${key}" data-ed="PRI">Principal</button>
+            <button type="button" class="edition-btn ${ed === 'SEC' ? 'active' : ''}" data-key="${key}" data-ed="SEC">Secundaria</button>
+          </div>
+        ` : '';
+
+        const imgHtml = p.image_url
+          ? `<img class="card-img" src="${p.image_url}" alt="${p.name}" loading="lazy" />`
+          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#4f5d8c;font-weight:700;padding:12px;text-align:center;">${p.name}</div>`;
+
+        return `
+          <article class="card">
+            <div class="card-img-wrap">
+              ${imgHtml}
+              ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
+              <span class="cat-tag">${cat}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${p.name}</div>
+              <div class="card-desc">${p.description || ''}</div>
+              ${switchHtml}
+              <div class="price-box">
+                <div>
+                  <div class="price-label">Precio</div>
+                  <div class="price-val">${formatPrice(active.amount)}</div>
+                </div>
+                <span class="curr-pill">${currency === 'USD' ? 'USD' : 'Bs.'}</span>
+              </div>
+              <div class="actions">
+                <a class="btn-wa" href="${buildWhatsAppUrl(p)}" target="_blank" rel="noopener noreferrer">
+                  Pedir por WhatsApp
+                </a>
+                <a class="btn-ig" href="https://instagram.com/${INSTAGRAM_USER}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                  IG
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.edition-btn').forEach(btn => {
+        on(btn, 'click', () => {
+          selectedEdition[btn.dataset.key] = btn.dataset.ed;
+          renderProducts();
+        });
+      });
+    }
+
+    async function loadData() {
+      try {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const [cfgRes, banRes, prodRes] = await Promise.all([
+          sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle(),
+          sb.from('banners').select('*').eq('active', true).order('sort_order', { ascending: true }),
+          sb.from('products').select('*').eq('active', true).order('created_at', { ascending: false })
+        ]);
+        if (cfgRes.data) {
+          if (cfgRes.data.rate != null) exchangeRate = normalizeRate(cfgRes.data.rate);
+          applyBrandLogo(cfgRes.data.logo_url || '');
+        }
+        allBanners = (banRes.data && banRes.data.length) ? banRes.data : FALLBACK_BANNERS;
+        allProducts = (prodRes.data && prodRes.data.length) ? prodRes.data : FALLBACK_PRODUCTS;
+      } catch (e) {
+        allBanners = FALLBACK_BANNERS;
+        allProducts = FALLBACK_PRODUCTS;
+      }
+      renderBanner();
+      renderProducts();
+      startAutoCarousel();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const waFloat = document.getElementById('waFloat');
+      if (waFloat) {
+        waFloat.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hola Play Hub! Tengo una duda sobre el catálogo.')}`;
+      }
+      const hero = document.getElementById('hero');
+      on(hero, 'mouseenter', () => clearInterval(carouselTimer));
+      on(hero, 'mouseleave', startAutoCarousel);
+      on(document.getElementById('heroPrev'), 'click', () => { stepBanner(-1); startAutoCarousel(); });
+      on(document.getElementById('heroNext'), 'click', () => { stepBanner(1); startAutoCarousel(); });
+
+      on(document.getElementById('searchInput'), 'input', renderProducts);
+      on(document.getElementById('btnUSD'), 'click', () => {
+        currency = 'USD';
+        document.getElementById('btnUSD').classList.add('active');
+        document.getElementById('btnBS').classList.remove('active');
+        renderProducts();
+      });
+      on(document.getElementById('btnBS'), 'click', () => {
+        currency = 'BS';
+        document.getElementById('btnBS').classList.add('active');
+        document.getElementById('btnUSD').classList.remove('active');
+        renderProducts();
+      });
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        on(btn, 'click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCategory = btn.dataset.cat;
+          renderProducts();
+        });
+      });
+      loadData();
+    });
+  </script>
+</body>
+</html>
