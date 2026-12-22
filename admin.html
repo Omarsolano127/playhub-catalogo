@@ -241,6 +241,9 @@
         <span>Portadas</span>
         <span class="nav-count" id="navBannerCount">0</span>
       </button>
+      <button class="nav-btn" data-tab="contacts" type="button">
+        <span>Contactos</span>
+      </button>
       <button class="nav-btn" data-tab="settings" type="button">
         <span>Tasa y Logo</span>
       </button>
@@ -421,6 +424,42 @@
         </div>
       </section>
 
+      <!-- TAB: CONTACTOS -->
+      <section id="tab-contacts" class="hidden">
+        <div class="card">
+          <h2>Canales de contacto y redes sociales</h2>
+          <p style="color:var(--muted);font-size:.88rem;margin-bottom:12px;">
+            Actualiza aquí el WhatsApp y las redes de Play Hub!. Los botones de pedido y el botón flotante del catálogo usarán estos datos sin editar código.
+          </p>
+          <form id="contactsForm">
+            <div class="row">
+              <div>
+                <label for="cWhatsapp">Teléfono / WhatsApp (con código de país, ej. 584121234567)</label>
+                <input id="cWhatsapp" type="tel" autocomplete="off" placeholder="584121234567" />
+              </div>
+              <div>
+                <label for="cInstagram">Enlace o usuario de Instagram</label>
+                <input id="cInstagram" type="text" autocomplete="off" placeholder="https://instagram.com/playhub_gamer o playhub_gamer" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="cFacebook">Enlace de Facebook (opcional)</label>
+                <input id="cFacebook" type="url" autocomplete="off" placeholder="https://facebook.com/tu-pagina" />
+              </div>
+              <div>
+                <label for="cTiktok">Enlace de TikTok (opcional)</label>
+                <input id="cTiktok" type="url" autocomplete="off" placeholder="https://tiktok.com/@tu_usuario" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="btnSaveContacts" class="btn" type="submit">Guardar contactos</button>
+            </div>
+          </form>
+          <div id="contactsMsg" class="msg"></div>
+        </div>
+      </section>
+
       <!-- TAB: TASA Y LOGO -->
       <section id="tab-settings" class="hidden">
         <div class="card">
@@ -466,6 +505,12 @@
     let productsCache = [];
     let bannersCache = [];
     let savedLogoUrl = '';
+    let contactsCache = {
+      whatsapp_number: '',
+      instagram_url: '',
+      facebook_url: '',
+      tiktok_url: ''
+    };
     let objectPreviewUrl = '';
     let bannerPreviewObjUrl = '';
     let logoPreviewObjUrl = '';
@@ -484,6 +529,21 @@
 
     function isConsoleCat(cat) {
       return cat === 'PS4' || cat === 'PS5' || cat === 'PS4_PS5';
+    }
+
+    function normalizePhone(raw) {
+      return String(raw || '').replace(/\D+/g, '');
+    }
+
+    function normalizeSocialUrl(raw, platform) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val)) return val;
+      const cleanHandle = val.replace(/^@+/, '');
+      if (platform === 'instagram') return `https://instagram.com/${cleanHandle}`;
+      if (platform === 'tiktok') return `https://tiktok.com/@${cleanHandle}`;
+      if (platform === 'facebook') return `https://facebook.com/${cleanHandle}`;
+      return `https://${val}`;
     }
 
     function syncSecondaryStockUI() {
@@ -510,11 +570,13 @@
       const headings = {
         products: 'Gestión de <span>Productos</span>',
         banners: 'Portadas y <span>Carrusel</span>',
+        contacts: 'Canales de <span>Contacto</span>',
         settings: 'Tasa y <span>Marca</span>'
       };
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('tab-products').classList.toggle('hidden', tab !== 'products');
       document.getElementById('tab-banners').classList.toggle('hidden', tab !== 'banners');
+      document.getElementById('tab-contacts').classList.toggle('hidden', tab !== 'contacts');
       document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
       document.getElementById('pageHeading').innerHTML = headings[tab] || headings.products;
     }
@@ -639,17 +701,40 @@
     }
 
     async function loadConfig() {
-      const { data } = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle();
-      if (data) {
-        if (data.rate != null) {
-          const num = parseRateInput(data.rate);
-          document.getElementById('rateInput').value = Number.isFinite(num) ? String(num) : '1100';
-        }
-        savedLogoUrl = data.logo_url || '';
-        document.getElementById('logoUrl').value = savedLogoUrl;
-        updateLogoPreview(savedLogoUrl);
+      const { data, error } = await sb
+        .from('store_config')
+        .select('rate, logo_url, whatsapp_number, instagram_url, facebook_url, tiktok_url')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error) {
+        const fallback = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle();
+        if (fallback.data) applyConfigFields(fallback.data);
+        return;
       }
+      if (data) applyConfigFields(data);
       updateKPIs();
+    }
+
+    function applyConfigFields(data) {
+      if (data.rate != null) {
+        const num = parseRateInput(data.rate);
+        document.getElementById('rateInput').value = Number.isFinite(num) ? String(num) : '1100';
+      }
+      savedLogoUrl = data.logo_url || '';
+      document.getElementById('logoUrl').value = savedLogoUrl;
+      updateLogoPreview(savedLogoUrl);
+
+      contactsCache = {
+        whatsapp_number: normalizePhone(data.whatsapp_number || ''),
+        instagram_url: data.instagram_url || '',
+        facebook_url: data.facebook_url || '',
+        tiktok_url: data.tiktok_url || ''
+      };
+      document.getElementById('cWhatsapp').value = contactsCache.whatsapp_number;
+      document.getElementById('cInstagram').value = contactsCache.instagram_url;
+      document.getElementById('cFacebook').value = contactsCache.facebook_url;
+      document.getElementById('cTiktok').value = contactsCache.tiktok_url;
     }
 
     async function loadBanners() {
@@ -829,6 +914,32 @@
       on(document.getElementById('prodSearch'), 'input', renderProductsList);
       on(document.getElementById('prodFilterCat'), 'change', renderProductsList);
 
+      on(document.getElementById('contactsForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('contactsMsg', 'Guardando contactos...');
+        const payload = {
+          whatsapp_number: normalizePhone(document.getElementById('cWhatsapp').value) || null,
+          instagram_url: normalizeSocialUrl(document.getElementById('cInstagram').value, 'instagram') || null,
+          facebook_url: normalizeSocialUrl(document.getElementById('cFacebook').value, 'facebook') || null,
+          tiktok_url: normalizeSocialUrl(document.getElementById('cTiktok').value, 'tiktok') || null,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sb.from('store_config').update(payload).eq('id', 1);
+        if (error) return setMsg('contactsMsg', 'Error al guardar contactos: ' + error.message, true);
+
+        contactsCache = {
+          whatsapp_number: payload.whatsapp_number || '',
+          instagram_url: payload.instagram_url || '',
+          facebook_url: payload.facebook_url || '',
+          tiktok_url: payload.tiktok_url || ''
+        };
+        document.getElementById('cWhatsapp').value = contactsCache.whatsapp_number;
+        document.getElementById('cInstagram').value = contactsCache.instagram_url;
+        document.getElementById('cFacebook').value = contactsCache.facebook_url;
+        document.getElementById('cTiktok').value = contactsCache.tiktok_url;
+        setMsg('contactsMsg', 'Contactos guardados y sincronizados con el catálogo.');
+      });
+
       on(document.getElementById('logoFile'), 'change', () => updateLogoPreview(savedLogoUrl));
       on(document.getElementById('logoUrl'), 'input', () => updateLogoPreview(''));
       on(document.getElementById('btnClearLogo'), 'click', async () => {
@@ -975,6 +1086,7 @@
         const blob = new Blob([JSON.stringify({
           exported_at: new Date().toISOString(),
           logo_url: savedLogoUrl,
+          contacts: contactsCache,
           banners: bannersCache,
           products: productsCache
         }, null, 2)], { type: 'application/json' });
