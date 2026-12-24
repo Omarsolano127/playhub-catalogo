@@ -10,76 +10,36 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070914;
-      --panel: #0b0f20;
-      --card: #0f1428;
-      --border: #1e2749;
-      --cyan: #00f2fe;
-      --violet: #8a2be2;
-      --offer: #ff9f1c;
-      --danger: #ff4d6d;
-      --text: #f3f6ff;
-      --muted: #98a2c3;
+      --bg: #070914; --panel: #0b0f20; --card: #0f1428; --border: #1e2749;
+      --cyan: #00f2fe; --violet: #8a2be2; --offer: #ff9f1c; --danger: #ff4d6d;
+      --text: #f3f6ff; --muted: #98a2c3;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      font-weight: 500;
-      background:
-        radial-gradient(circle at 90% 0%, rgba(138, 43, 226, 0.14), transparent 36%),
-        radial-gradient(circle at 10% 0%, rgba(0, 242, 254, 0.09), transparent 36%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 500;
+      background: radial-gradient(circle at 90% 0%, rgba(138, 43, 226, 0.14), transparent 36%), radial-gradient(circle at 10% 0%, rgba(0, 242, 254, 0.09), transparent 36%), var(--bg);
+      color: var(--text); min-height: 100vh;
     }
-    button, input, select, textarea, a {
-      font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
+    button, input, select, textarea, a { font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif; }
     .hidden { display: none !important; }
 
     .login-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-box {
-      width: 100%; max-width: 420px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-      padding: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
+    .login-box { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
     .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #070914; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .brand-logo-text {
-      font-weight: 900; font-size: 1.08rem; letter-spacing: 0.08em;
-      text-transform: uppercase; line-height: 1;
-      color: #16289e; -webkit-text-stroke: 2.2px #ffffff; paint-order: stroke fill;
-      filter: drop-shadow(0 2px 5px rgba(4, 8, 36, 0.6));
-    }
+    .brand-badge { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-logo-text { font-weight: 900; font-size: 1.08rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; color: #16289e; -webkit-text-stroke: 2.2px #ffffff; paint-order: stroke fill; filter: drop-shadow(0 2px 5px rgba(4, 8, 36, 0.6)); }
     .brand-logo-text span { color: #0b47d6; font-weight: 900; -webkit-text-stroke: 2.2px #ffffff; paint-order: stroke fill; }
-    h1 { font-size: 1.35rem; font-weight: 800; }
-    h1 span { color: var(--cyan); }
+    h1 { font-size: 1.35rem; font-weight: 800; } h1 span { color: var(--cyan); }
     h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .app-shell { display: grid; grid-template-columns: 235px 1fr; min-height: 100vh; }
-    aside {
-      background: var(--panel); border-right: 1px solid var(--border);
-      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
-      position: sticky; top: 0; height: 100vh;
-    }
+    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; }
     .side-brand { padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
     .side-brand small { color: var(--muted); display: block; font-size: .74rem; margin-top: 6px; word-break: break-all; }
-    .nav-btn {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 10px 12px; border-radius: 11px; font-size: .88rem; font-weight: 700;
-      cursor: pointer; text-align: left;
-    }
+    .nav-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 10px 12px; border-radius: 11px; font-size: .88rem; font-weight: 700; cursor: pointer; text-align: left; }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
     .nav-btn.active { background: rgba(0, 242, 254, 0.11); border-color: rgba(0, 242, 254, 0.35); color: var(--cyan); }
-    .nav-count {
-      font-size: .72rem; font-weight: 800; background: #141b36; color: var(--text);
-      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border);
-    }
+    .nav-count { font-size: .72rem; font-weight: 800; background: #141b36; color: var(--text); padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); }
     .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 
     .main-area { padding: 22px 26px 48px; max-width: 1160px; width: 100%; }
@@ -94,46 +54,29 @@
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     label { display: block; font-size: .8rem; color: var(--muted); margin: 10px 0 5px; font-weight: 700; }
-    input, select, textarea {
-      width: 100%; background: #090d1d; border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: .9rem; font-weight: 500;
-    }
+    input, select, textarea { width: 100%; background: #090d1d; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: .9rem; font-weight: 500; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
     input:disabled { opacity: .45; cursor: not-allowed; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .span-2 { grid-column: span 2; }
 
-    .stock-toggle-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: #090d1d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-top: 6px;
-    }
+    .stock-toggle-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #090d1d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-top: 6px; }
     .stock-toggle-box span { font-size: .82rem; color: var(--text); font-weight: 700; }
     .stock-toggle-box small { display: block; font-size: .72rem; color: var(--muted); font-weight: 500; }
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; inset: 0; background: #263159; border-radius: 999px; transition: .2s; }
-    .slider:before {
-      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
-      background: #fff; border-radius: 50%; transition: .2s;
-    }
+    .slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
     .switch input:checked + .slider { background: linear-gradient(135deg, var(--cyan), var(--violet)); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
     .media-grid { display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: start; margin-top: 10px; }
     .preview-box { background: #090d1d; border: 1px dashed var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .preview-frame {
-      width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
-      background: #141a35; display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: .78rem; text-align: center;
-    }
+    .preview-frame { width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #141a35; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .78rem; text-align: center; }
     .preview-frame.logo-frame { width: 88px; height: 88px; aspect-ratio: 1 / 1; margin: 0 auto; }
     .preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: .88rem;
-      cursor: pointer; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914; margin-top: 12px;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: .88rem; cursor: pointer; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914; margin-top: 12px; }
     .btn-sec { background: #161d3a; color: var(--text); border: 1px solid var(--border); font-weight: 700; }
     .btn-sm { padding: 6px 11px; font-size: .78rem; margin-top: 0; }
     .btn-danger { background: rgba(255, 77, 109, 0.16); color: #ff859b; border: 1px solid rgba(255, 77, 109, 0.45); font-weight: 700; }
@@ -173,16 +116,11 @@
 
   <div id="loginView" class="login-shell">
     <div class="login-box">
-      <div class="brand-row">
-        <div class="brand-badge">PH</div>
-        <div class="brand-logo-text">PLAY <span>HUB!</span></div>
-      </div>
+      <div class="brand-row"><div class="brand-badge">PH</div><div class="brand-logo-text">PLAY <span>HUB!</span></div></div>
       <p style="color:var(--muted);font-size:.86rem;margin-bottom:14px;">Inicia sesión con tu correo autorizado para gestionar el catálogo.</p>
       <form id="loginForm">
-        <label for="email">Correo</label>
-        <input id="email" type="email" required placeholder="tu@correo.com" />
-        <label for="password">Contraseña</label>
-        <input id="password" type="password" required placeholder="••••••••" />
+        <label for="email">Correo</label><input id="email" type="email" required placeholder="tu@correo.com" />
+        <label for="password">Contraseña</label><input id="password" type="password" required placeholder="••••••••" />
         <button class="btn" style="width:100%;" type="submit">Entrar al panel</button>
       </form>
       <div id="loginMsg" class="msg err"></div>
@@ -192,31 +130,14 @@
   <div id="adminView" class="app-shell hidden">
     <aside>
       <div class="side-brand">
-        <div class="brand-row" style="margin-bottom:0;">
-          <div class="brand-badge">PH</div>
-          <div class="brand-logo-text">PLAY <span>HUB!</span></div>
-        </div>
+        <div class="brand-row" style="margin-bottom:0;"><div class="brand-badge">PH</div><div class="brand-logo-text">PLAY <span>HUB!</span></div></div>
         <small id="userEmail"></small>
       </div>
-      <button class="nav-btn active" data-tab="products" type="button">
-        <span>Productos</span>
-        <span class="nav-count" id="navProdCount">0</span>
-      </button>
-      <button class="nav-btn" data-tab="banners" type="button">
-        <span>Portadas</span>
-        <span class="nav-count" id="navBannerCount">0</span>
-      </button>
-      <button class="nav-btn" data-tab="contacts" type="button">
-        <span>Contactos</span>
-      </button>
-      <button class="nav-btn" data-tab="faqs" type="button">
-        <span>Preguntas</span>
-        <span class="nav-count" id="navFaqCount">0</span>
-      </button>
-      <button class="nav-btn" data-tab="settings" type="button">
-        <span>Tasa y Logo</span>
-      </button>
-
+      <button class="nav-btn active" data-tab="products" type="button"><span>Productos</span><span class="nav-count" id="navProdCount">0</span></button>
+      <button class="nav-btn" data-tab="banners" type="button"><span>Portadas</span><span class="nav-count" id="navBannerCount">0</span></button>
+      <button class="nav-btn" data-tab="contacts" type="button"><span>Contactos</span></button>
+      <button class="nav-btn" data-tab="faqs" type="button"><span>Preguntas</span><span class="nav-count" id="navFaqCount">0</span></button>
+      <button class="nav-btn" data-tab="settings" type="button"><span>Tasa y Logo</span></button>
       <div class="side-footer">
         <button id="btnBackup" class="btn btn-sec btn-sm" style="flex:1;" type="button">Respaldo .json</button>
         <button id="btnLogout" class="btn btn-danger btn-sm" type="button">Salir</button>
@@ -229,9 +150,7 @@
           <h1 id="pageHeading">Gestión de <span>Productos</span></h1>
           <small style="color:var(--muted);">Cambios sincronizados en tiempo real con Supabase.</small>
         </div>
-        <div class="topbar-actions">
-          <a href="index.html" class="btn btn-sec btn-sm" style="text-decoration:none;padding:9px 13px;">Ver catálogo</a>
-        </div>
+        <div class="topbar-actions"><a href="index.html" class="btn btn-sec btn-sm" style="text-decoration:none;padding:9px 13px;">Ver catálogo</a></div>
       </div>
 
       <section class="kpi-grid">
@@ -250,23 +169,14 @@
           <form id="prodForm">
             <div class="row">
               <div><label for="pName">Nombre</label><input id="pName" required placeholder="Ej: Marvel's Spider-Man 2" /></div>
-              <div>
-                <label for="pCat">Categoría</label>
-                <select id="pCat">
-                  <option value="PS4">PS4</option><option value="PS5">PS5</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option>
-                </select>
-              </div>
+              <div><label for="pCat">Categoría</label><select id="pCat"><option value="PS4">PS4</option><option value="PS5">PS5</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option></select></div>
               <div><label for="pBadge">Etiqueta (opcional)</label><input id="pBadge" placeholder="Ej: OFERTA / Nuevo" /></div>
             </div>
             <div class="row" style="align-items:end;">
               <div><label for="pPrice1">Precio Principal / Único (USD)</label><input id="pPrice1" type="number" step="0.01" required placeholder="14.00" /></div>
               <div id="secStockWrap">
-                <label for="pPrice2">Precio Secundaria (USD)</label>
-                <input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
-                <div class="stock-toggle-box">
-                  <div><span>Secundaria disponible</span><small id="secStockHint">Si lo apagas o queda vacío, saldrá Sin stock.</small></div>
-                  <label class="switch"><input id="pSecAvailable" type="checkbox" checked /><span class="slider"></span></label>
-                </div>
+                <label for="pPrice2">Precio Secundaria (USD)</label><input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
+                <div class="stock-toggle-box"><div><span>Secundaria disponible</span><small id="secStockHint">Si lo apagas o queda vacío, saldrá Sin stock.</small></div><label class="switch"><input id="pSecAvailable" type="checkbox" checked /><span class="slider"></span></label></div>
               </div>
             </div>
             <div class="media-grid">
@@ -274,29 +184,18 @@
                 <label for="pFile">Subir imagen nueva (bucket playhub-media)</label><input id="pFile" type="file" accept="image/*" />
                 <label for="pUrl">O pegar enlace directo de imagen (https://...)</label><input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
               </div>
-              <div class="preview-box">
-                <div class="preview-frame" id="previewFrame">Vista previa 16:10</div>
-                <button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button>
-              </div>
+              <div class="preview-box"><div class="preview-frame" id="previewFrame">Vista previa 16:10</div><button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button></div>
             </div>
-            <label for="pDesc">Descripción breve</label>
-            <textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
-            <div class="form-actions">
-              <button id="btnSubmitProd" class="btn" type="submit">Guardar producto</button>
-              <button id="btnCancelEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
-            </div>
+            <label for="pDesc">Descripción breve</label><textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
+            <div class="form-actions"><button id="btnSubmitProd" class="btn" type="submit">Guardar producto</button><button id="btnCancelEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button></div>
           </form>
           <div id="prodMsg" class="msg"></div>
         </div>
-
         <div class="card">
           <h2>Productos en catálogo</h2>
           <div class="list-toolbar">
             <input id="prodSearch" type="search" placeholder="Filtrar por nombre..." />
-            <select id="prodFilterCat">
-              <option value="ALL">Todas las categorías</option>
-              <option value="PS4">PS4</option><option value="PS5">PS5</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option>
-            </select>
+            <select id="prodFilterCat"><option value="ALL">Todas las categorías</option><option value="PS4">PS4</option><option value="PS5">PS5</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option></select>
           </div>
           <div id="prodList"></div>
         </div>
@@ -305,27 +204,17 @@
       <section id="tab-banners" class="hidden">
         <div class="card" id="shelfCard">
           <h2 id="shelfFormTitle">Estanterías de la Portada <span class="pill pill-cyan">Vista Inicio</span></h2>
-          <p style="color:var(--muted);font-size:.84rem;margin-bottom:10px;">
-            Configura las filas cortas que ve el cliente al entrar (antes del botón <strong>Ver catálogo completo</strong>).
-          </p>
+          <p style="color:var(--muted);font-size:.84rem;margin-bottom:10px;">Configura las filas cortas que ve el cliente al entrar (antes del botón <strong>Ver catálogo completo</strong>).</p>
           <form id="shelfForm">
             <div class="row">
               <div class="span-2"><label for="sTitle">Título del estante</label><input id="sTitle" required placeholder="Ej: Ofertas de la semana" /></div>
-              <div>
-                <label for="sCat">Qué mostrar</label>
-                <select id="sCat">
-                  <option value="ALL">Todos los productos</option><option value="OFFERS">Solo Ofertas</option><option value="PS5">PS5</option><option value="PS4">PS4</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">PC Steam</option><option value="Streaming">Streaming</option>
-                </select>
-              </div>
+              <div><label for="sCat">Qué mostrar</label><select id="sCat"><option value="ALL">Todos los productos</option><option value="OFFERS">Solo Ofertas</option><option value="PS5">PS5</option><option value="PS4">PS4</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">PC Steam</option><option value="Streaming">Streaming</option></select></div>
             </div>
             <div class="row">
               <div><label for="sLimit">Cantidad máxima de juegos</label><input id="sLimit" type="number" min="1" max="12" value="6" /></div>
               <div><label for="sOrder">Orden (0, 1, 2...)</label><input id="sOrder" type="number" value="0" /></div>
             </div>
-            <div class="form-actions">
-              <button id="btnSubmitShelf" class="btn" type="submit">Guardar estante</button>
-              <button id="btnCancelShelfEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
-            </div>
+            <div class="form-actions"><button id="btnSubmitShelf" class="btn" type="submit">Guardar estante</button><button id="btnCancelShelfEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button></div>
           </form>
           <div id="shelfMsg" class="msg"></div>
           <div id="shelfList" style="margin-top:14px;"></div>
@@ -346,15 +235,9 @@
                 <label for="bFile">Subir imagen de portada (bucket playhub-media)</label><input id="bFile" type="file" accept="image/*" />
                 <label for="bUrl">O pegar enlace directo de portada (https://...)</label><input id="bUrl" type="url" placeholder="https://ejemplo.com/banner.jpg" />
               </div>
-              <div class="preview-box">
-                <div class="preview-frame" id="bannerPreviewFrame">Portada 16:10</div>
-                <button id="btnClearBannerImg" class="btn btn-sec btn-sm" type="button">Limpiar portada</button>
-              </div>
+              <div class="preview-box"><div class="preview-frame" id="bannerPreviewFrame">Portada 16:10</div><button id="btnClearBannerImg" class="btn btn-sec btn-sm" type="button">Limpiar portada</button></div>
             </div>
-            <div class="form-actions">
-              <button id="btnSubmitBanner" class="btn" type="submit">Guardar portada</button>
-              <button id="btnCancelBannerEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
-            </div>
+            <div class="form-actions"><button id="btnSubmitBanner" class="btn" type="submit">Guardar portada</button><button id="btnCancelBannerEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button></div>
           </form>
           <div id="bannerMsg" class="msg"></div>
           <div id="bannerList" style="margin-top:14px;"></div>
@@ -387,12 +270,8 @@
               <div class="span-2"><label for="fQuestion">Pregunta</label><input id="fQuestion" required placeholder="Ej: ¿Cuál es la diferencia entre Cuenta Principal y Secundaria?" /></div>
               <div><label for="fOrder">Orden (0, 1, 2...)</label><input id="fOrder" type="number" value="0" /></div>
             </div>
-            <label for="fAnswer">Respuesta / Explicación</label>
-            <textarea id="fAnswer" rows="4" required placeholder="Escribe aquí la explicación clara para el cliente..."></textarea>
-            <div class="form-actions">
-              <button id="btnSubmitFaq" class="btn" type="submit">Guardar pregunta</button>
-              <button id="btnCancelFaqEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
-            </div>
+            <label for="fAnswer">Respuesta / Explicación</label><textarea id="fAnswer" rows="4" required placeholder="Escribe aquí la explicación clara para el cliente..."></textarea>
+            <div class="form-actions"><button id="btnSubmitFaq" class="btn" type="submit">Guardar pregunta</button><button id="btnCancelFaqEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button></div>
           </form>
           <div id="faqMsg" class="msg"></div>
           <div id="faqList" style="margin-top:14px;"></div>
@@ -411,15 +290,9 @@
             <div>
               <label for="logoFile">Subir logo (bucket playhub-media)</label><input id="logoFile" type="file" accept="image/*" />
               <label for="logoUrl">O pegar enlace directo del logo (https://...)</label><input id="logoUrl" type="url" placeholder="https://ejemplo.com/logo.png" />
-              <div class="form-actions">
-                <button id="btnSaveLogo" class="btn" type="button">Guardar logo</button>
-                <button id="btnClearLogo" class="btn btn-sec" type="button">Usar logo por defecto</button>
-              </div>
+              <div class="form-actions"><button id="btnSaveLogo" class="btn" type="button">Guardar logo</button><button id="btnClearLogo" class="btn btn-sec" type="button">Usar logo por defecto</button></div>
             </div>
-            <div class="preview-box">
-              <div class="preview-frame logo-frame" id="logoPreviewFrame">Logo</div>
-              <small style="color:var(--muted);text-align:center;">Header 1:1</small>
-            </div>
+            <div class="preview-box"><div class="preview-frame logo-frame" id="logoPreviewFrame">Logo</div><small style="color:var(--muted);text-align:center;">Header 1:1</small></div>
           </div>
           <div id="logoMsg" class="msg"></div>
         </div>
@@ -432,21 +305,13 @@
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let productsCache = [], bannersCache = [], shelvesCache = [], faqsCache = [];
-    let savedLogoUrl = '';
+    let productsCache = [], bannersCache = [], shelvesCache = [], faqsCache = [], savedLogoUrl = '';
     let contactsCache = { whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' };
     let objectPreviewUrl = '', bannerPreviewObjUrl = '', logoPreviewObjUrl = '';
-    let editingId = null, editingOriginalImage = '';
-    let editingBannerId = null, editingBannerOriginalImage = '';
-    let editingShelfId = null, editingFaqId = null;
+    let editingId = null, editingOriginalImage = '', editingBannerId = null, editingBannerOriginalImage = '', editingShelfId = null, editingFaqId = null;
 
     const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
-    const setMsg = (id, text, isErr = false) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.className = isErr ? 'msg err' : 'msg';
-    };
+    const setMsg = (id, text, isErr = false) => { const el = document.getElementById(id); if (!el) return; el.textContent = text; el.className = isErr ? 'msg err' : 'msg'; };
     const isConsoleCat = (cat) => cat === 'PS4' || cat === 'PS5' || cat === 'PS4_PS5';
     const normalizePhone = (raw) => String(raw || '').replace(/\D+/g, '');
     const normalizeSocialUrl = (raw, platform) => {
@@ -461,35 +326,21 @@
     };
 
     function syncSecondaryStockUI() {
-      const cat = document.getElementById('pCat').value;
-      const wrap = document.getElementById('secStockWrap');
-      const price2 = document.getElementById('pPrice2');
-      const avail = document.getElementById('pSecAvailable');
-      const hint = document.getElementById('secStockHint');
+      const cat = document.getElementById('pCat').value, wrap = document.getElementById('secStockWrap'), price2 = document.getElementById('pPrice2'), avail = document.getElementById('pSecAvailable'), hint = document.getElementById('secStockHint');
       if (!isConsoleCat(cat)) { wrap.classList.add('hidden'); price2.value = ''; avail.checked = false; return; }
-      wrap.classList.remove('hidden');
-      price2.disabled = !avail.checked;
+      wrap.classList.remove('hidden'); price2.disabled = !avail.checked;
       hint.textContent = avail.checked ? 'Si queda vacío o en 0, en el catálogo saldrá Sin stock.' : 'Marcado como Sin stock en Secundaria.';
     }
 
     function switchTab(tab) {
-      const headings = {
-        products: 'Gestión de <span>Productos</span>',
-        banners: 'Portadas y <span>Estanterías</span>',
-        contacts: 'Canales de <span>Contacto</span>',
-        faqs: 'Preguntas <span>Frecuentes</span>',
-        settings: 'Tasa y <span>Marca</span>'
-      };
+      const headings = { products: 'Gestión de <span>Productos</span>', banners: 'Portadas y <span>Estanterías</span>', contacts: 'Canales de <span>Contacto</span>', faqs: 'Preguntas <span>Frecuentes</span>', settings: 'Tasa y <span>Marca</span>' };
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['products', 'banners', 'contacts', 'faqs', 'settings'].forEach(k => {
-        document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== tab);
-      });
+      ['products', 'banners', 'contacts', 'faqs', 'settings'].forEach(k => document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== tab));
       document.getElementById('pageHeading').innerHTML = headings[tab] || headings.products;
     }
 
     function updateKPIs() {
-      const total = productsCache.length;
-      const active = productsCache.filter(p => p.active).length;
+      const total = productsCache.length, active = productsCache.filter(p => p.active).length;
       const withSec = productsCache.filter(p => isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0).length;
       document.getElementById('kpiTotal').textContent = total;
       document.getElementById('kpiActive').textContent = active;
@@ -518,119 +369,50 @@
       const path = `${folder}/${Date.now()}.${ext}`;
       const { error: upErr } = await sb.storage.from('playhub-media').upload(path, file);
       if (upErr) throw new Error(upErr.message);
-      const { data: pub } = sb.storage.from('playhub-media').getPublicUrl(path);
-      return pub.publicUrl;
+      return sb.storage.from('playhub-media').getPublicUrl(path).data.publicUrl;
     }
 
     function updateLogoPreview(fallbackUrl = '') {
-      const frame = document.getElementById('logoPreviewFrame');
-      const file = document.getElementById('logoFile').files[0];
-      const urlVal = document.getElementById('logoUrl').value.trim() || fallbackUrl;
+      const frame = document.getElementById('logoPreviewFrame'), file = document.getElementById('logoFile').files[0], urlVal = document.getElementById('logoUrl').value.trim() || fallbackUrl;
       if (logoPreviewObjUrl) { URL.revokeObjectURL(logoPreviewObjUrl); logoPreviewObjUrl = ''; }
       if (file) { logoPreviewObjUrl = URL.createObjectURL(file); frame.innerHTML = `<img src="${logoPreviewObjUrl}" alt="Logo" />`; }
-      else if (urlVal) { frame.innerHTML = `<img src="${urlVal}" alt="Logo" onerror="this.parentElement.textContent='Error'" />`; }
-      else { frame.textContent = 'Logo'; }
+      else if (urlVal) frame.innerHTML = `<img src="${urlVal}" alt="Logo" onerror="this.parentElement.textContent='Error'" />`;
+      else frame.textContent = 'Logo';
     }
-
     function updateBannerPreview(fallbackUrl = '') {
-      const frame = document.getElementById('bannerPreviewFrame');
-      const file = document.getElementById('bFile').files[0];
-      const urlVal = document.getElementById('bUrl').value.trim() || fallbackUrl;
+      const frame = document.getElementById('bannerPreviewFrame'), file = document.getElementById('bFile').files[0], urlVal = document.getElementById('bUrl').value.trim() || fallbackUrl;
       if (bannerPreviewObjUrl) { URL.revokeObjectURL(bannerPreviewObjUrl); bannerPreviewObjUrl = ''; }
       if (file) { bannerPreviewObjUrl = URL.createObjectURL(file); frame.innerHTML = `<img src="${bannerPreviewObjUrl}" alt="Portada" />`; }
-      else if (urlVal) { frame.innerHTML = `<img src="${urlVal}" alt="Portada" onerror="this.parentElement.textContent='Enlace no válido'" />`; }
-      else { frame.textContent = 'Portada 16:10'; }
+      else if (urlVal) frame.innerHTML = `<img src="${urlVal}" alt="Portada" onerror="this.parentElement.textContent='Enlace no válido'" />`;
+      else frame.textContent = 'Portada 16:10';
     }
-
     function updatePreview(fallbackUrl = '') {
-      const frame = document.getElementById('previewFrame');
-      const file = document.getElementById('pFile').files[0];
-      const urlVal = document.getElementById('pUrl').value.trim() || fallbackUrl;
+      const frame = document.getElementById('previewFrame'), file = document.getElementById('pFile').files[0], urlVal = document.getElementById('pUrl').value.trim() || fallbackUrl;
       if (objectPreviewUrl) { URL.revokeObjectURL(objectPreviewUrl); objectPreviewUrl = ''; }
       if (file) { objectPreviewUrl = URL.createObjectURL(file); frame.innerHTML = `<img src="${objectPreviewUrl}" alt="Vista previa" />`; }
-      else if (urlVal) { frame.innerHTML = `<img src="${urlVal}" alt="Vista previa" onerror="this.parentElement.textContent='Enlace no válido'" />`; }
-      else { frame.textContent = 'Vista previa 16:10'; }
+      else if (urlVal) frame.innerHTML = `<img src="${urlVal}" alt="Vista previa" onerror="this.parentElement.textContent='Enlace no válido'" />`;
+      else frame.textContent = 'Vista previa 16:10';
     }
 
-    function resetProductForm() {
-      editingId = null; editingOriginalImage = '';
-      document.getElementById('prodForm').reset();
-      document.getElementById('pSecAvailable').checked = true;
-      document.getElementById('prodFormTitle').innerHTML = 'Agregar producto al catálogo';
-      document.getElementById('btnSubmitProd').textContent = 'Guardar producto';
-      document.getElementById('btnCancelEdit').classList.add('hidden');
-      syncSecondaryStockUI(); updatePreview('');
-    }
-    function resetBannerForm() {
-      editingBannerId = null; editingBannerOriginalImage = '';
-      document.getElementById('bannerForm').reset();
-      document.getElementById('bOrder').value = '0';
-      document.getElementById('bCtaText').value = 'Ver catálogo';
-      document.getElementById('bCtaUrl').value = '#catalogo';
-      document.getElementById('bannerFormTitle').innerHTML = 'Carrusel principal (Hero)';
-      document.getElementById('btnSubmitBanner').textContent = 'Guardar portada';
-      document.getElementById('btnCancelBannerEdit').classList.add('hidden');
-      updateBannerPreview('');
-    }
-    function resetShelfForm() {
-      editingShelfId = null;
-      document.getElementById('shelfForm').reset();
-      document.getElementById('sLimit').value = '6';
-      document.getElementById('sOrder').value = String(shelvesCache.length);
-      document.getElementById('shelfFormTitle').innerHTML = 'Estanterías de la Portada <span class="pill pill-cyan">Vista Inicio</span>';
-      document.getElementById('btnSubmitShelf').textContent = 'Guardar estante';
-      document.getElementById('btnCancelShelfEdit').classList.add('hidden');
-    }
-    function resetFaqForm() {
-      editingFaqId = null;
-      document.getElementById('faqForm').reset();
-      document.getElementById('fOrder').value = String(faqsCache.length);
-      document.getElementById('faqFormTitle').innerHTML = 'Agregar pregunta frecuente';
-      document.getElementById('btnSubmitFaq').textContent = 'Guardar pregunta';
-      document.getElementById('btnCancelFaqEdit').classList.add('hidden');
-    }
+    function resetProductForm() { editingId = null; editingOriginalImage = ''; document.getElementById('prodForm').reset(); document.getElementById('pSecAvailable').checked = true; document.getElementById('prodFormTitle').innerHTML = 'Agregar producto al catálogo'; document.getElementById('btnSubmitProd').textContent = 'Guardar producto'; document.getElementById('btnCancelEdit').classList.add('hidden'); syncSecondaryStockUI(); updatePreview(''); }
+    function resetBannerForm() { editingBannerId = null; editingBannerOriginalImage = ''; document.getElementById('bannerForm').reset(); document.getElementById('bOrder').value = '0'; document.getElementById('bCtaText').value = 'Ver catálogo'; document.getElementById('bCtaUrl').value = '#catalogo'; document.getElementById('bannerFormTitle').innerHTML = 'Carrusel principal (Hero)'; document.getElementById('btnSubmitBanner').textContent = 'Guardar portada'; document.getElementById('btnCancelBannerEdit').classList.add('hidden'); updateBannerPreview(''); }
+    function resetShelfForm() { editingShelfId = null; document.getElementById('shelfForm').reset(); document.getElementById('sLimit').value = '6'; document.getElementById('sOrder').value = String(shelvesCache.length); document.getElementById('shelfFormTitle').innerHTML = 'Estanterías de la Portada <span class="pill pill-cyan">Vista Inicio</span>'; document.getElementById('btnSubmitShelf').textContent = 'Guardar estante'; document.getElementById('btnCancelShelfEdit').classList.add('hidden'); }
+    function resetFaqForm() { editingFaqId = null; document.getElementById('faqForm').reset(); document.getElementById('fOrder').value = String(faqsCache.length); document.getElementById('faqFormTitle').innerHTML = 'Agregar pregunta frecuente'; document.getElementById('btnSubmitFaq').textContent = 'Guardar pregunta'; document.getElementById('btnCancelFaqEdit').classList.add('hidden'); }
 
-    async function showAdmin(user) {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('adminView').classList.remove('hidden');
-      document.getElementById('userEmail').textContent = user.email;
-      syncSecondaryStockUI();
-      await Promise.all([loadConfig(), loadBanners(), loadShelves(), loadProducts(), loadFaqs()]);
-      updateKPIs();
-    }
-    function showLogin() {
-      document.getElementById('adminView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
-    }
+    async function showAdmin(user) { document.getElementById('loginView').classList.add('hidden'); document.getElementById('adminView').classList.remove('hidden'); document.getElementById('userEmail').textContent = user.email; syncSecondaryStockUI(); await Promise.all([loadConfig(), loadBanners(), loadShelves(), loadProducts(), loadFaqs()]); updateKPIs(); }
+    function showLogin() { document.getElementById('adminView').classList.add('hidden'); document.getElementById('loginView').classList.remove('hidden'); }
 
     async function loadConfig() {
       const { data, error } = await sb.from('store_config').select('rate, logo_url, whatsapp_number, instagram_url, facebook_url, tiktok_url').eq('id', 1).maybeSingle();
-      if (error) {
-        const fallback = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle();
-        if (fallback.data) applyConfigFields(fallback.data);
-        return;
-      }
+      if (error) { const fb = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle(); if (fb.data) applyConfigFields(fb.data); return; }
       if (data) applyConfigFields(data);
       updateKPIs();
     }
     function applyConfigFields(data) {
-      if (data.rate != null) {
-        const num = parseRateInput(data.rate);
-        document.getElementById('rateInput').value = Number.isFinite(num) ? String(num) : '1100';
-      }
-      savedLogoUrl = data.logo_url || '';
-      document.getElementById('logoUrl').value = savedLogoUrl;
-      updateLogoPreview(savedLogoUrl);
-      contactsCache = {
-        whatsapp_number: normalizePhone(data.whatsapp_number || ''),
-        instagram_url: data.instagram_url || '',
-        facebook_url: data.facebook_url || '',
-        tiktok_url: data.tiktok_url || ''
-      };
-      document.getElementById('cWhatsapp').value = contactsCache.whatsapp_number;
-      document.getElementById('cInstagram').value = contactsCache.instagram_url;
-      document.getElementById('cFacebook').value = contactsCache.facebook_url;
-      document.getElementById('cTiktok').value = contactsCache.tiktok_url;
+      if (data.rate != null) { const num = parseRateInput(data.rate); document.getElementById('rateInput').value = Number.isFinite(num) ? String(num) : '1100'; }
+      savedLogoUrl = data.logo_url || ''; document.getElementById('logoUrl').value = savedLogoUrl; updateLogoPreview(savedLogoUrl);
+      contactsCache = { whatsapp_number: normalizePhone(data.whatsapp_number || ''), instagram_url: data.instagram_url || '', facebook_url: data.facebook_url || '', tiktok_url: data.tiktok_url || '' };
+      document.getElementById('cWhatsapp').value = contactsCache.whatsapp_number; document.getElementById('cInstagram').value = contactsCache.instagram_url; document.getElementById('cFacebook').value = contactsCache.facebook_url; document.getElementById('cTiktok').value = contactsCache.tiktok_url;
     }
 
     async function loadShelves() {
@@ -640,275 +422,81 @@
       shelvesCache = data || []; updateKPIs();
       if (!shelvesCache.length) { list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin estanterías creadas aún.</p>'; return; }
       const catNames = { ALL: 'Todos', OFFERS: 'Solo Ofertas', PS5: 'PS5', PS4: 'PS4', PS4_PS5: 'PS4 / PS5', Steam: 'Steam', Streaming: 'Streaming' };
-      list.innerHTML = shelvesCache.map(s => `
-        <div class="item">
-          <div class="item-info" style="flex:1;min-width:200px;">
-            <strong>${s.title}</strong>
-            <span class="pill ${s.active ? 'pill-cyan' : 'pill-muted'}">${s.active ? 'Visible' : 'Oculta'}</span>
-            <small>Orden ${s.sort_order ?? 0} · Filtro: ${catNames[s.category] || s.category} · Máx. ${s.item_limit ?? 6} juegos</small>
-          </div>
-          <div class="item-actions">
-            <button class="btn btn-sec btn-sm" onclick="startEditShelf('${s.id}')">Editar</button>
-            <button class="btn btn-sec btn-sm" onclick="toggleShelf('${s.id}', ${!s.active})">${s.active ? 'Ocultar' : 'Mostrar'}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteShelf('${s.id}')">Eliminar</button>
-          </div>
-        </div>`).join('');
+      list.innerHTML = shelvesCache.map(s => `<div class="item"><div class="item-info" style="flex:1;min-width:200px;"><strong>${s.title}</strong><span class="pill ${s.active ? 'pill-cyan' : 'pill-muted'}">${s.active ? 'Visible' : 'Oculta'}</span><small>Orden ${s.sort_order ?? 0} · Filtro: ${catNames[s.category] || s.category} · Máx. ${s.item_limit ?? 6} juegos</small></div><div class="item-actions"><button class="btn btn-sec btn-sm" onclick="startEditShelf('${s.id}')">Editar</button><button class="btn btn-sec btn-sm" onclick="toggleShelf('${s.id}', ${!s.active})">${s.active ? 'Ocultar' : 'Mostrar'}</button><button class="btn btn-danger btn-sm" onclick="deleteShelf('${s.id}')">Eliminar</button></div></div>`).join('');
     }
-
     async function loadBanners() {
       const { data, error } = await sb.from('banners').select('*').order('sort_order', { ascending: true });
       const list = document.getElementById('bannerList');
       if (error) { list.textContent = error.message; return; }
       bannersCache = data || []; updateKPIs();
       if (!bannersCache.length) { list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin portadas registradas.</p>'; return; }
-      list.innerHTML = bannersCache.map(b => `
-        <div class="item">
-          <div class="item-left">
-            ${b.image_url ? `<img class="item-thumb" src="${b.image_url}" alt="${b.title}" />` : `<div class="item-thumb"></div>`}
-            <div class="item-info">
-              <strong>${b.title}</strong>
-              <span class="pill ${b.active ? 'pill-cyan' : 'pill-muted'}">${b.active ? 'Activa' : 'Oculta'}</span>
-              <small>Orden ${b.sort_order ?? 0}${b.subtitle ? ' · ' + b.subtitle : ''}</small>
-            </div>
-          </div>
-          <div class="item-actions">
-            <button class="btn btn-sec btn-sm" onclick="startEditBanner('${b.id}')">Editar</button>
-            <button class="btn btn-sec btn-sm" onclick="toggleBanner('${b.id}', ${!b.active})">${b.active ? 'Ocultar' : 'Mostrar'}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteBanner('${b.id}')">Eliminar</button>
-          </div>
-        </div>`).join('');
+      list.innerHTML = bannersCache.map(b => `<div class="item"><div class="item-left">${b.image_url ? `<img class="item-thumb" src="${b.image_url}" alt="${b.title}" />` : `<div class="item-thumb"></div>`}<div class="item-info"><strong>${b.title}</strong><span class="pill ${b.active ? 'pill-cyan' : 'pill-muted'}">${b.active ? 'Activa' : 'Oculta'}</span><small>Orden ${b.sort_order ?? 0}${b.subtitle ? ' · ' + b.subtitle : ''}</small></div></div><div class="item-actions"><button class="btn btn-sec btn-sm" onclick="startEditBanner('${b.id}')">Editar</button><button class="btn btn-sec btn-sm" onclick="toggleBanner('${b.id}', ${!b.active})">${b.active ? 'Ocultar' : 'Mostrar'}</button><button class="btn btn-danger btn-sm" onclick="deleteBanner('${b.id}')">Eliminar</button></div></div>`).join('');
     }
-
     function renderProductsList() {
-      const list = document.getElementById('prodList');
-      const q = (document.getElementById('prodSearch').value || '').trim().toLowerCase();
-      const cat = document.getElementById('prodFilterCat').value;
+      const list = document.getElementById('prodList'), q = (document.getElementById('prodSearch').value || '').trim().toLowerCase(), cat = document.getElementById('prodFilterCat').value;
       const filtered = productsCache.filter(p => (cat === 'ALL' || p.category === cat) && (!q || String(p.name || '').toLowerCase().includes(q)));
       if (!filtered.length) { list.innerHTML = '<p style="color:var(--muted);padding:8px 0;">No hay productos que coincidan.</p>'; return; }
       list.innerHTML = filtered.map(p => {
-        const isConsole = isConsoleCat(p.category);
-        const hasSec = isConsole && p.price_secondary != null && Number(p.price_secondary) > 0;
+        const isConsole = isConsoleCat(p.category), hasSec = isConsole && p.price_secondary != null && Number(p.price_secondary) > 0;
         const secPill = isConsole ? (hasSec ? `<span class="pill pill-cyan">Sec: $${Number(p.price_secondary).toFixed(2)}</span>` : `<span class="pill pill-warn">Sec: Sin stock</span>`) : '';
-        return `
-          <div class="item">
-            <div class="item-left">
-              ${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}
-              <div class="item-info">
-                <strong>${p.name}</strong><span class="pill pill-muted">${p.category}</span>${secPill}
-                <small>Pri: $${Number(p.price_primary).toFixed(2)} · ${p.active ? 'Visible' : 'Oculto'}${p.badge ? ' · ' + p.badge : ''}</small>
-              </div>
-            </div>
-            <div class="item-actions">
-              <button class="btn btn-sec btn-sm" onclick="startEdit('${p.id}')">Editar</button>
-              <button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">${p.active ? 'Ocultar' : 'Mostrar'}</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
-            </div>
-          </div>`;
+        return `<div class="item"><div class="item-left">${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}<div class="item-info"><strong>${p.name}</strong><span class="pill pill-muted">${p.category}</span>${secPill}<small>Pri: $${Number(p.price_primary).toFixed(2)} · ${p.active ? 'Visible' : 'Oculto'}${p.badge ? ' · ' + p.badge : ''}</small></div></div><div class="item-actions"><button class="btn btn-sec btn-sm" onclick="startEdit('${p.id}')">Editar</button><button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">${p.active ? 'Ocultar' : 'Mostrar'}</button><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button></div></div>`;
       }).join('');
     }
-
-    async function loadProducts() {
-      const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
-      const list = document.getElementById('prodList');
-      if (error) { list.textContent = error.message; return; }
-      productsCache = data || []; updateKPIs(); renderProductsList();
-    }
-
+    async function loadProducts() { const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false }); if (error) { document.getElementById('prodList').textContent = error.message; return; } productsCache = data || []; updateKPIs(); renderProductsList(); }
     async function loadFaqs() {
       const { data, error } = await sb.from('faqs').select('*').order('sort_order', { ascending: true });
       const list = document.getElementById('faqList');
       if (error) { list.innerHTML = '<p style="color:var(--muted);">Ejecuta el SQL de la tabla <code>faqs</code> en Supabase.</p>'; return; }
       faqsCache = data || []; updateKPIs();
       if (!faqsCache.length) { list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin preguntas registradas aún.</p>'; return; }
-      list.innerHTML = faqsCache.map(f => `
-        <div class="item">
-          <div class="item-info" style="flex:1;min-width:220px;">
-            <strong>${f.question}</strong>
-            <span class="pill ${f.active ? 'pill-cyan' : 'pill-muted'}">${f.active ? 'Visible' : 'Oculta'}</span>
-            <small>Orden ${f.sort_order ?? 0} · ${String(f.answer || '').slice(0, 110)}${String(f.answer || '').length > 110 ? '...' : ''}</small>
-          </div>
-          <div class="item-actions">
-            <button class="btn btn-sec btn-sm" onclick="startEditFaq('${f.id}')">Editar</button>
-            <button class="btn btn-sec btn-sm" onclick="toggleFaq('${f.id}', ${!f.active})">${f.active ? 'Ocultar' : 'Mostrar'}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteFaq('${f.id}')">Eliminar</button>
-          </div>
-        </div>`).join('');
+      list.innerHTML = faqsCache.map(f => `<div class="item"><div class="item-info" style="flex:1;min-width:220px;"><strong>${f.question}</strong><span class="pill ${f.active ? 'pill-cyan' : 'pill-muted'}">${f.active ? 'Visible' : 'Oculta'}</span><small>Orden ${f.sort_order ?? 0} · ${String(f.answer || '').slice(0, 110)}${String(f.answer || '').length > 110 ? '...' : ''}</small></div><div class="item-actions"><button class="btn btn-sec btn-sm" onclick="startEditFaq('${f.id}')">Editar</button><button class="btn btn-sec btn-sm" onclick="toggleFaq('${f.id}', ${!f.active})">${f.active ? 'Ocultar' : 'Mostrar'}</button><button class="btn btn-danger btn-sm" onclick="deleteFaq('${f.id}')">Eliminar</button></div></div>`).join('');
     }
 
-    window.startEditShelf = (id) => {
-      const s = shelvesCache.find(item => String(item.id) === String(id));
-      if (!s) return;
-      switchTab('banners'); editingShelfId = s.id;
-      document.getElementById('sTitle').value = s.title || '';
-      document.getElementById('sCat').value = s.category || 'ALL';
-      document.getElementById('sLimit').value = s.item_limit ?? 6;
-      document.getElementById('sOrder').value = s.sort_order ?? 0;
-      document.getElementById('shelfFormTitle').innerHTML = `Editando estante <span class="pill pill-cyan">${s.title}</span>`;
-      document.getElementById('btnSubmitShelf').textContent = 'Actualizar estante';
-      document.getElementById('btnCancelShelfEdit').classList.remove('hidden');
-      document.getElementById('shelfCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    window.toggleShelf = async (id, nextState) => {
-      const { error } = await sb.from('shelves').update({ active: nextState }).eq('id', id);
-      if (error) return setMsg('shelfMsg', error.message, true);
-      loadShelves();
-    };
-    window.deleteShelf = async (id) => {
-      if (!confirm('¿Eliminar esta estantería de la portada?')) return;
-      const { error } = await sb.from('shelves').delete().eq('id', id);
-      if (error) return setMsg('shelfMsg', error.message, true);
-      if (String(editingShelfId) === String(id)) resetShelfForm();
-      loadShelves();
-    };
-
-    window.startEditBanner = (id) => {
-      const b = bannersCache.find(item => String(item.id) === String(id));
-      if (!b) return;
-      switchTab('banners'); editingBannerId = b.id; editingBannerOriginalImage = b.image_url || '';
-      document.getElementById('bTitle').value = b.title || '';
-      document.getElementById('bOrder').value = b.sort_order ?? 0;
-      document.getElementById('bCtaText').value = b.cta_text || 'Ver catálogo';
-      document.getElementById('bSubtitle').value = b.subtitle || '';
-      document.getElementById('bCtaUrl').value = b.cta_url || '#catalogo';
-      document.getElementById('bFile').value = ''; document.getElementById('bUrl').value = b.image_url || '';
-      document.getElementById('bannerFormTitle').innerHTML = `Editando portada <span class="pill pill-cyan">${b.title}</span>`;
-      document.getElementById('btnSubmitBanner').textContent = 'Actualizar portada';
-      document.getElementById('btnCancelBannerEdit').classList.remove('hidden');
-      updateBannerPreview(editingBannerOriginalImage);
-    };
-    window.toggleBanner = async (id, nextState) => {
-      const { error } = await sb.from('banners').update({ active: nextState }).eq('id', id);
-      if (error) return setMsg('bannerMsg', error.message, true);
-      loadBanners();
-    };
-    window.deleteBanner = async (id) => {
-      if (!confirm('¿Eliminar esta portada?')) return;
-      const { error } = await sb.from('banners').delete().eq('id', id);
-      if (error) return setMsg('bannerMsg', error.message, true);
-      if (String(editingBannerId) === String(id)) resetBannerForm();
-      loadBanners();
-    };
-
-    window.startEdit = (id) => {
-      const p = productsCache.find(item => String(item.id) === String(id));
-      if (!p) return;
-      switchTab('products'); editingId = p.id; editingOriginalImage = p.image_url || '';
-      document.getElementById('pName').value = p.name || '';
-      document.getElementById('pCat').value = p.category || 'PS4';
-      document.getElementById('pBadge').value = p.badge || '';
-      document.getElementById('pPrice1').value = p.price_primary ?? '';
-      const hasSec = isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0;
-      document.getElementById('pSecAvailable').checked = hasSec;
-      document.getElementById('pPrice2').value = hasSec ? p.price_secondary : '';
-      syncSecondaryStockUI();
-      document.getElementById('pFile').value = ''; document.getElementById('pUrl').value = p.image_url || '';
-      document.getElementById('pDesc').value = p.description || '';
-      document.getElementById('prodFormTitle').innerHTML = `Editando producto <span class="pill pill-cyan">${p.name}</span>`;
-      document.getElementById('btnSubmitProd').textContent = 'Actualizar producto';
-      document.getElementById('btnCancelEdit').classList.remove('hidden');
-      updatePreview(editingOriginalImage);
-      document.getElementById('prodCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    window.toggleActive = async (id, nextState) => {
-      const { error } = await sb.from('products').update({ active: nextState }).eq('id', id);
-      if (error) return setMsg('prodMsg', error.message, true);
-      loadProducts();
-    };
-    window.deleteProduct = async (id) => {
-      if (!confirm('¿Eliminar este producto?')) return;
-      const { error } = await sb.from('products').delete().eq('id', id);
-      if (error) return setMsg('prodMsg', error.message, true);
-      if (String(editingId) === String(id)) resetProductForm();
-      loadProducts();
-    };
-
-    window.startEditFaq = (id) => {
-      const f = faqsCache.find(item => String(item.id) === String(id));
-      if (!f) return;
-      switchTab('faqs'); editingFaqId = f.id;
-      document.getElementById('fQuestion').value = f.question || '';
-      document.getElementById('fAnswer').value = f.answer || '';
-      document.getElementById('fOrder').value = f.sort_order ?? 0;
-      document.getElementById('faqFormTitle').innerHTML = 'Editando pregunta';
-      document.getElementById('btnSubmitFaq').textContent = 'Actualizar pregunta';
-      document.getElementById('btnCancelFaqEdit').classList.remove('hidden');
-      document.getElementById('faqCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    window.toggleFaq = async (id, nextState) => {
-      const { error } = await sb.from('faqs').update({ active: nextState }).eq('id', id);
-      if (error) return setMsg('faqMsg', error.message, true);
-      loadFaqs();
-    };
-    window.deleteFaq = async (id) => {
-      if (!confirm('¿Eliminar esta pregunta?')) return;
-      const { error } = await sb.from('faqs').delete().eq('id', id);
-      if (error) return setMsg('faqMsg', error.message, true);
-      if (String(editingFaqId) === String(id)) resetFaqForm();
-      loadFaqs();
-    };
+    window.startEditShelf = (id) => { const s = shelvesCache.find(i => String(i.id) === String(id)); if (!s) return; switchTab('banners'); editingShelfId = s.id; document.getElementById('sTitle').value = s.title || ''; document.getElementById('sCat').value = s.category || 'ALL'; document.getElementById('sLimit').value = s.item_limit ?? 6; document.getElementById('sOrder').value = s.sort_order ?? 0; document.getElementById('shelfFormTitle').innerHTML = `Editando estante <span class="pill pill-cyan">${s.title}</span>`; document.getElementById('btnSubmitShelf').textContent = 'Actualizar estante'; document.getElementById('btnCancelShelfEdit').classList.remove('hidden'); document.getElementById('shelfCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    window.toggleShelf = async (id, nextState) => { const { error } = await sb.from('shelves').update({ active: nextState }).eq('id', id); if (error) return setMsg('shelfMsg', error.message, true); loadShelves(); };
+    window.deleteShelf = async (id) => { if (!confirm('¿Eliminar esta estantería?')) return; const { error } = await sb.from('shelves').delete().eq('id', id); if (error) return setMsg('shelfMsg', error.message, true); if (String(editingShelfId) === String(id)) resetShelfForm(); loadShelves(); };
+    window.startEditBanner = (id) => { const b = bannersCache.find(i => String(i.id) === String(id)); if (!b) return; switchTab('banners'); editingBannerId = b.id; editingBannerOriginalImage = b.image_url || ''; document.getElementById('bTitle').value = b.title || ''; document.getElementById('bOrder').value = b.sort_order ?? 0; document.getElementById('bCtaText').value = b.cta_text || 'Ver catálogo'; document.getElementById('bSubtitle').value = b.subtitle || ''; document.getElementById('bCtaUrl').value = b.cta_url || '#catalogo'; document.getElementById('bFile').value = ''; document.getElementById('bUrl').value = b.image_url || ''; document.getElementById('bannerFormTitle').innerHTML = `Editando portada <span class="pill pill-cyan">${b.title}</span>`; document.getElementById('btnSubmitBanner').textContent = 'Actualizar portada'; document.getElementById('btnCancelBannerEdit').classList.remove('hidden'); updateBannerPreview(editingBannerOriginalImage); };
+    window.toggleBanner = async (id, nextState) => { const { error } = await sb.from('banners').update({ active: nextState }).eq('id', id); if (error) return setMsg('bannerMsg', error.message, true); loadBanners(); };
+    window.deleteBanner = async (id) => { if (!confirm('¿Eliminar esta portada?')) return; const { error } = await sb.from('banners').delete().eq('id', id); if (error) return setMsg('bannerMsg', error.message, true); if (String(editingBannerId) === String(id)) resetBannerForm(); loadBanners(); };
+    window.startEdit = (id) => { const p = productsCache.find(i => String(i.id) === String(id)); if (!p) return; switchTab('products'); editingId = p.id; editingOriginalImage = p.image_url || ''; document.getElementById('pName').value = p.name || ''; document.getElementById('pCat').value = p.category || 'PS4'; document.getElementById('pBadge').value = p.badge || ''; document.getElementById('pPrice1').value = p.price_primary ?? ''; const hasSec = isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0; document.getElementById('pSecAvailable').checked = hasSec; document.getElementById('pPrice2').value = hasSec ? p.price_secondary : ''; syncSecondaryStockUI(); document.getElementById('pFile').value = ''; document.getElementById('pUrl').value = p.image_url || ''; document.getElementById('pDesc').value = p.description || ''; document.getElementById('prodFormTitle').innerHTML = `Editando producto <span class="pill pill-cyan">${p.name}</span>`; document.getElementById('btnSubmitProd').textContent = 'Actualizar producto'; document.getElementById('btnCancelEdit').classList.remove('hidden'); updatePreview(editingOriginalImage); document.getElementById('prodCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    window.toggleActive = async (id, nextState) => { const { error } = await sb.from('products').update({ active: nextState }).eq('id', id); if (error) return setMsg('prodMsg', error.message, true); loadProducts(); };
+    window.deleteProduct = async (id) => { if (!confirm('¿Eliminar este producto?')) return; const { error } = await sb.from('products').delete().eq('id', id); if (error) return setMsg('prodMsg', error.message, true); if (String(editingId) === String(id)) resetProductForm(); loadProducts(); };
+    window.startEditFaq = (id) => { const f = faqsCache.find(i => String(i.id) === String(id)); if (!f) return; switchTab('faqs'); editingFaqId = f.id; document.getElementById('fQuestion').value = f.question || ''; document.getElementById('fAnswer').value = f.answer || ''; document.getElementById('fOrder').value = f.sort_order ?? 0; document.getElementById('faqFormTitle').innerHTML = 'Editando pregunta'; document.getElementById('btnSubmitFaq').textContent = 'Actualizar pregunta'; document.getElementById('btnCancelFaqEdit').classList.remove('hidden'); document.getElementById('faqCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    window.toggleFaq = async (id, nextState) => { const { error } = await sb.from('faqs').update({ active: nextState }).eq('id', id); if (error) return setMsg('faqMsg', error.message, true); loadFaqs(); };
+    window.deleteFaq = async (id) => { if (!confirm('¿Eliminar esta pregunta?')) return; const { error } = await sb.from('faqs').delete().eq('id', id); if (error) return setMsg('faqMsg', error.message, true); if (String(editingFaqId) === String(id)) resetFaqForm(); loadFaqs(); };
 
     document.addEventListener('DOMContentLoaded', async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) showAdmin(session.user);
-
       document.querySelectorAll('.nav-btn').forEach(btn => on(btn, 'click', () => switchTab(btn.dataset.tab)));
       on(document.getElementById('pCat'), 'change', syncSecondaryStockUI);
-      on(document.getElementById('pSecAvailable'), 'change', () => {
-        if (!document.getElementById('pSecAvailable').checked) document.getElementById('pPrice2').value = '';
-        syncSecondaryStockUI();
-      });
+      on(document.getElementById('pSecAvailable'), 'change', () => { if (!document.getElementById('pSecAvailable').checked) document.getElementById('pPrice2').value = ''; syncSecondaryStockUI(); });
       on(document.getElementById('prodSearch'), 'input', renderProductsList);
       on(document.getElementById('prodFilterCat'), 'change', renderProductsList);
 
       on(document.getElementById('btnCancelShelfEdit'), 'click', resetShelfForm);
       on(document.getElementById('shelfForm'), 'submit', async (e) => {
-        e.preventDefault();
-        setMsg('shelfMsg', editingShelfId ? 'Actualizando estante...' : 'Guardando estante...');
-        const payload = {
-          title: document.getElementById('sTitle').value.trim(),
-          category: document.getElementById('sCat').value,
-          item_limit: Math.max(1, Number(document.getElementById('sLimit').value || 6)),
-          sort_order: Number(document.getElementById('sOrder').value || 0)
-        };
-        const res = editingShelfId
-          ? await sb.from('shelves').update(payload).eq('id', editingShelfId)
-          : await sb.from('shelves').insert({ ...payload, active: true });
+        e.preventDefault(); setMsg('shelfMsg', editingShelfId ? 'Actualizando estante...' : 'Guardando estante...');
+        const payload = { title: document.getElementById('sTitle').value.trim(), category: document.getElementById('sCat').value, item_limit: Math.max(1, Number(document.getElementById('sLimit').value || 6)), sort_order: Number(document.getElementById('sOrder').value || 0) };
+        const res = editingShelfId ? await sb.from('shelves').update(payload).eq('id', editingShelfId) : await sb.from('shelves').insert({ ...payload, active: true });
         if (res.error) return setMsg('shelfMsg', res.error.message, true);
         resetShelfForm(); setMsg('shelfMsg', 'Estantería guardada.'); loadShelves();
       });
 
       on(document.getElementById('contactsForm'), 'submit', async (e) => {
         e.preventDefault(); setMsg('contactsMsg', 'Guardando contactos...');
-        const payload = {
-          whatsapp_number: normalizePhone(document.getElementById('cWhatsapp').value) || null,
-          instagram_url: normalizeSocialUrl(document.getElementById('cInstagram').value, 'instagram') || null,
-          facebook_url: normalizeSocialUrl(document.getElementById('cFacebook').value, 'facebook') || null,
-          tiktok_url: normalizeSocialUrl(document.getElementById('cTiktok').value, 'tiktok') || null,
-          updated_at: new Date().toISOString()
-        };
+        const payload = { whatsapp_number: normalizePhone(document.getElementById('cWhatsapp').value) || null, instagram_url: normalizeSocialUrl(document.getElementById('cInstagram').value, 'instagram') || null, facebook_url: normalizeSocialUrl(document.getElementById('cFacebook').value, 'facebook') || null, tiktok_url: normalizeSocialUrl(document.getElementById('cTiktok').value, 'tiktok') || null, updated_at: new Date().toISOString() };
         const { error } = await sb.from('store_config').update(payload).eq('id', 1);
         if (error) return setMsg('contactsMsg', 'Error: ' + error.message, true);
-        contactsCache = {
-          whatsapp_number: payload.whatsapp_number || '',
-          instagram_url: payload.instagram_url || '',
-          facebook_url: payload.facebook_url || '',
-          tiktok_url: payload.tiktok_url || ''
-        };
-        document.getElementById('cWhatsapp').value = contactsCache.whatsapp_number;
-        document.getElementById('cInstagram').value = contactsCache.instagram_url;
-        document.getElementById('cFacebook').value = contactsCache.facebook_url;
-        document.getElementById('cTiktok').value = contactsCache.tiktok_url;
+        contactsCache = { whatsapp_number: payload.whatsapp_number || '', instagram_url: payload.instagram_url || '', facebook_url: payload.facebook_url || '', tiktok_url: payload.tiktok_url || '' };
+        document.getElementById('cWhatsapp').value = contactsCache.whatsapp_number; document.getElementById('cInstagram').value = contactsCache.instagram_url; document.getElementById('cFacebook').value = contactsCache.facebook_url; document.getElementById('cTiktok').value = contactsCache.tiktok_url;
         setMsg('contactsMsg', 'Contactos guardados.');
       });
 
       on(document.getElementById('btnCancelFaqEdit'), 'click', resetFaqForm);
       on(document.getElementById('faqForm'), 'submit', async (e) => {
         e.preventDefault(); setMsg('faqMsg', editingFaqId ? 'Actualizando...' : 'Guardando...');
-        const payload = {
-          question: document.getElementById('fQuestion').value.trim(),
-          answer: document.getElementById('fAnswer').value.trim(),
-          sort_order: Number(document.getElementById('fOrder').value || 0)
-        };
+        const payload = { question: document.getElementById('fQuestion').value.trim(), answer: document.getElementById('fAnswer').value.trim(), sort_order: Number(document.getElementById('fOrder').value || 0) };
         const res = editingFaqId ? await sb.from('faqs').update(payload).eq('id', editingFaqId) : await sb.from('faqs').insert({ ...payload, active: true });
         if (res.error) return setMsg('faqMsg', res.error.message, true);
         resetFaqForm(); setMsg('faqMsg', 'Pregunta guardada.'); loadFaqs();
@@ -916,87 +504,35 @@
 
       on(document.getElementById('logoFile'), 'change', () => updateLogoPreview(savedLogoUrl));
       on(document.getElementById('logoUrl'), 'input', () => updateLogoPreview(''));
-      on(document.getElementById('btnClearLogo'), 'click', async () => {
-        document.getElementById('logoFile').value = '';
-        document.getElementById('logoUrl').value = '';
-        savedLogoUrl = '';
-        updateLogoPreview('');
-        const { error } = await sb.from('store_config').update({ logo_url: null, updated_at: new Date().toISOString() }).eq('id', 1);
-        if (error) return setMsg('logoMsg', error.message, true);
-        setMsg('logoMsg', 'Logo restaurado al SVG por defecto.');
-      });
+      on(document.getElementById('btnClearLogo'), 'click', async () => { document.getElementById('logoFile').value = ''; document.getElementById('logoUrl').value = ''; savedLogoUrl = ''; updateLogoPreview(''); const { error } = await sb.from('store_config').update({ logo_url: null, updated_at: new Date().toISOString() }).eq('id', 1); if (error) return setMsg('logoMsg', error.message, true); setMsg('logoMsg', 'Logo restaurado al SVG por defecto.'); });
       on(document.getElementById('btnSaveLogo'), 'click', async () => {
-        setMsg('logoMsg', 'Guardando logo...');
-        const file = document.getElementById('logoFile').files[0];
-        let logoUrl = document.getElementById('logoUrl').value.trim();
-        try {
-          if (file) logoUrl = await uploadToMedia(file, 'branding');
-        } catch (err) {
-          return setMsg('logoMsg', 'Error subiendo logo: ' + err.message, true);
-        }
+        setMsg('logoMsg', 'Guardando logo...'); const file = document.getElementById('logoFile').files[0]; let logoUrl = document.getElementById('logoUrl').value.trim();
+        try { if (file) logoUrl = await uploadToMedia(file, 'branding'); } catch (err) { return setMsg('logoMsg', 'Error subiendo logo: ' + err.message, true); }
         const { error } = await sb.from('store_config').update({ logo_url: logoUrl || null, updated_at: new Date().toISOString() }).eq('id', 1);
         if (error) return setMsg('logoMsg', error.message, true);
-        savedLogoUrl = logoUrl;
-        document.getElementById('logoFile').value = '';
-        document.getElementById('logoUrl').value = logoUrl;
-        updateLogoPreview(savedLogoUrl);
-        setMsg('logoMsg', 'Logo guardado para el catálogo.');
+        savedLogoUrl = logoUrl; document.getElementById('logoFile').value = ''; document.getElementById('logoUrl').value = logoUrl; updateLogoPreview(savedLogoUrl); setMsg('logoMsg', 'Logo guardado para el catálogo.');
       });
 
       on(document.getElementById('bFile'), 'change', () => updateBannerPreview(editingBannerOriginalImage));
       on(document.getElementById('bUrl'), 'input', () => updateBannerPreview(''));
-      on(document.getElementById('btnClearBannerImg'), 'click', () => {
-        document.getElementById('bFile').value = '';
-        document.getElementById('bUrl').value = '';
-        editingBannerOriginalImage = '';
-        updateBannerPreview('');
-      });
+      on(document.getElementById('btnClearBannerImg'), 'click', () => { document.getElementById('bFile').value = ''; document.getElementById('bUrl').value = ''; editingBannerOriginalImage = ''; updateBannerPreview(''); });
       on(document.getElementById('btnCancelBannerEdit'), 'click', resetBannerForm);
-
       on(document.getElementById('bannerForm'), 'submit', async (e) => {
-        e.preventDefault();
-        setMsg('bannerMsg', editingBannerId ? 'Actualizando portada...' : 'Guardando portada...');
-        const file = document.getElementById('bFile').files[0];
-        let image_url = document.getElementById('bUrl').value.trim() || (editingBannerId ? editingBannerOriginalImage : '');
-        try {
-          if (file) image_url = await uploadToMedia(file, 'banners');
-        } catch (err) {
-          return setMsg('bannerMsg', 'Error subiendo portada: ' + err.message, true);
-        }
-        const payload = {
-          title: document.getElementById('bTitle').value.trim(),
-          subtitle: document.getElementById('bSubtitle').value.trim(),
-          cta_text: document.getElementById('bCtaText').value.trim() || 'Ver catálogo',
-          cta_url: document.getElementById('bCtaUrl').value.trim() || '#catalogo',
-          sort_order: Number(document.getElementById('bOrder').value || 0),
-          image_url
-        };
-        const res = editingBannerId
-          ? await sb.from('banners').update(payload).eq('id', editingBannerId)
-          : await sb.from('banners').insert({ ...payload, active: true });
+        e.preventDefault(); setMsg('bannerMsg', editingBannerId ? 'Actualizando portada...' : 'Guardando portada...');
+        const file = document.getElementById('bFile').files[0]; let image_url = document.getElementById('bUrl').value.trim() || (editingBannerId ? editingBannerOriginalImage : '');
+        try { if (file) image_url = await uploadToMedia(file, 'banners'); } catch (err) { return setMsg('bannerMsg', 'Error subiendo portada: ' + err.message, true); }
+        const payload = { title: document.getElementById('bTitle').value.trim(), subtitle: document.getElementById('bSubtitle').value.trim(), cta_text: document.getElementById('bCtaText').value.trim() || 'Ver catálogo', cta_url: document.getElementById('bCtaUrl').value.trim() || '#catalogo', sort_order: Number(document.getElementById('bOrder').value || 0), image_url };
+        const res = editingBannerId ? await sb.from('banners').update(payload).eq('id', editingBannerId) : await sb.from('banners').insert({ ...payload, active: true });
         if (res.error) return setMsg('bannerMsg', res.error.message, true);
         resetBannerForm(); setMsg('bannerMsg', 'Portada guardada en el carrusel.'); loadBanners();
       });
 
       on(document.getElementById('pFile'), 'change', () => updatePreview(editingOriginalImage));
       on(document.getElementById('pUrl'), 'input', () => updatePreview(''));
-      on(document.getElementById('btnClearImg'), 'click', () => {
-        document.getElementById('pFile').value = '';
-        document.getElementById('pUrl').value = '';
-        editingOriginalImage = '';
-        updatePreview('');
-      });
+      on(document.getElementById('btnClearImg'), 'click', () => { document.getElementById('pFile').value = ''; document.getElementById('pUrl').value = ''; editingOriginalImage = ''; updatePreview(''); });
       on(document.getElementById('btnCancelEdit'), 'click', () => { resetProductForm(); setMsg('prodMsg', 'Edición cancelada.'); });
 
-      on(document.getElementById('loginForm'), 'submit', async (e) => {
-        e.preventDefault(); setMsg('loginMsg', '');
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return setMsg('loginMsg', error.message, true);
-        showAdmin(data.user);
-      });
-
+      on(document.getElementById('loginForm'), 'submit', async (e) => { e.preventDefault(); setMsg('loginMsg', ''); const email = document.getElementById('email').value.trim(), password = document.getElementById('password').value; const { data, error } = await sb.auth.signInWithPassword({ email, password }); if (error) return setMsg('loginMsg', error.message, true); showAdmin(data.user); });
       on(document.getElementById('btnLogout'), 'click', async () => { await sb.auth.signOut(); showLogin(); });
 
       on(document.getElementById('btnSaveRate'), 'click', async () => {
@@ -1004,60 +540,24 @@
         if (!Number.isFinite(rate) || rate <= 0) return setMsg('rateMsg', 'Ingresa una tasa válida (ej. 1100).', true);
         const { error } = await sb.from('store_config').update({ rate, updated_at: new Date().toISOString() }).eq('id', 1);
         if (error) return setMsg('rateMsg', error.message, true);
-        document.getElementById('rateInput').value = String(rate);
-        updateKPIs();
-        setMsg('rateMsg', `Tasa actualizada correctamente (${rate}).`);
+        document.getElementById('rateInput').value = String(rate); updateKPIs(); setMsg('rateMsg', `Tasa actualizada correctamente (${rate}).`);
       });
 
       on(document.getElementById('prodForm'), 'submit', async (e) => {
-        e.preventDefault();
-        setMsg('prodMsg', editingId ? 'Actualizando...' : 'Guardando...');
-        const file = document.getElementById('pFile').files[0];
-        const typedUrl = document.getElementById('pUrl').value.trim();
+        e.preventDefault(); setMsg('prodMsg', editingId ? 'Actualizando...' : 'Guardando...');
+        const file = document.getElementById('pFile').files[0], typedUrl = document.getElementById('pUrl').value.trim();
         let image_url = typedUrl || (editingId ? editingOriginalImage : '');
-        try {
-          if (file) image_url = await uploadToMedia(file, 'products');
-        } catch (err) {
-          return setMsg('prodMsg', 'Error subiendo imagen: ' + err.message, true);
-        }
-        const cat = document.getElementById('pCat').value;
-        const secAvail = isConsoleCat(cat) && document.getElementById('pSecAvailable').checked;
-        const rawSec = Number(document.getElementById('pPrice2').value);
-        const priceSecondary = secAvail && Number.isFinite(rawSec) && rawSec > 0 ? rawSec : null;
-
-        const payload = {
-          name: document.getElementById('pName').value.trim(),
-          category: cat,
-          badge: document.getElementById('pBadge').value.trim(),
-          price_primary: Number(document.getElementById('pPrice1').value),
-          price_secondary: priceSecondary,
-          description: document.getElementById('pDesc').value.trim(),
-          image_url
-        };
-        const res = editingId
-          ? await sb.from('products').update(payload).eq('id', editingId)
-          : await sb.from('products').insert({ ...payload, active: true });
+        try { if (file) image_url = await uploadToMedia(file, 'products'); } catch (err) { return setMsg('prodMsg', 'Error subiendo imagen: ' + err.message, true); }
+        const cat = document.getElementById('pCat').value, secAvail = isConsoleCat(cat) && document.getElementById('pSecAvailable').checked, rawSec = Number(document.getElementById('pPrice2').value);
+        const payload = { name: document.getElementById('pName').value.trim(), category: cat, badge: document.getElementById('pBadge').value.trim(), price_primary: Number(document.getElementById('pPrice1').value), price_secondary: secAvail && Number.isFinite(rawSec) && rawSec > 0 ? rawSec : null, description: document.getElementById('pDesc').value.trim(), image_url };
+        const res = editingId ? await sb.from('products').update(payload).eq('id', editingId) : await sb.from('products').insert({ ...payload, active: true });
         if (res.error) return setMsg('prodMsg', res.error.message, true);
-        const wasEditing = Boolean(editingId);
-        resetProductForm();
-        setMsg('prodMsg', wasEditing ? 'Producto actualizado correctamente.' : 'Producto guardado y visible en el catálogo.');
-        loadProducts();
+        const wasEditing = Boolean(editingId); resetProductForm(); setMsg('prodMsg', wasEditing ? 'Producto actualizado correctamente.' : 'Producto guardado y visible en el catálogo.'); loadProducts();
       });
 
       on(document.getElementById('btnBackup'), 'click', () => {
-        const blob = new Blob([JSON.stringify({
-          exported_at: new Date().toISOString(),
-          logo_url: savedLogoUrl,
-          contacts: contactsCache,
-          banners: bannersCache,
-          shelves: shelvesCache,
-          faqs: faqsCache,
-          products: productsCache
-        }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'playhub-catalogo-backup.json';
-        a.click();
+        const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), logo_url: savedLogoUrl, contacts: contactsCache, banners: bannersCache, shelves: shelvesCache, faqs: faqsCache, products: productsCache }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'playhub-catalogo-backup.json'; a.click();
       });
     });
   </script>
