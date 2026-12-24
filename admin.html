@@ -13,12 +13,10 @@
       --bg: #070914;
       --panel: #0b0f20;
       --card: #0f1428;
-      --card-hover: #131a34;
       --border: #1e2749;
       --cyan: #00f2fe;
       --violet: #8a2be2;
       --offer: #ff9f1c;
-      --ok: #25D366;
       --danger: #ff4d6d;
       --text: #f3f6ff;
       --muted: #98a2c3;
@@ -39,10 +37,7 @@
     }
     .hidden { display: none !important; }
 
-    /* Login */
-    .login-shell {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
+    .login-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .login-box {
       width: 100%; max-width: 420px;
       background: var(--card); border: 1px solid var(--border); border-radius: 20px;
@@ -52,51 +47,35 @@
     .brand-badge {
       width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #070914; font-weight: 900; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      color: #070914; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .brand-logo-text {
-      font-family: 'Montserrat', 'Segoe UI', sans-serif;
       font-weight: 900; font-size: 1.08rem; letter-spacing: 0.08em;
       text-transform: uppercase; line-height: 1;
-      color: #16289e;
-      -webkit-text-stroke: 2.2px #ffffff;
-      paint-order: stroke fill;
+      color: #16289e; -webkit-text-stroke: 2.2px #ffffff; paint-order: stroke fill;
       filter: drop-shadow(0 2px 5px rgba(4, 8, 36, 0.6));
     }
-    .brand-logo-text span {
-      color: #0b47d6;
-      font-weight: 900;
-      -webkit-text-stroke: 2.2px #ffffff;
-      paint-order: stroke fill;
-    }
+    .brand-logo-text span { color: #0b47d6; font-weight: 900; -webkit-text-stroke: 2.2px #ffffff; paint-order: stroke fill; }
     h1 { font-size: 1.35rem; font-weight: 800; }
     h1 span { color: var(--cyan); }
     h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* App Layout */
-    .app-shell {
-      display: grid; grid-template-columns: 235px 1fr; min-height: 100vh;
-    }
+    .app-shell { display: grid; grid-template-columns: 235px 1fr; min-height: 100vh; }
     aside {
       background: var(--panel); border-right: 1px solid var(--border);
       padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
       position: sticky; top: 0; height: 100vh;
     }
     .side-brand { padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-    .side-brand small { color: var(--muted); display: block; font-size: .74rem; margin-top: 6px; word-break: break-all; font-weight: 500; }
+    .side-brand small { color: var(--muted); display: block; font-size: .74rem; margin-top: 6px; word-break: break-all; }
     .nav-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       background: transparent; border: 1px solid transparent; color: var(--muted);
       padding: 10px 12px; border-radius: 11px; font-size: .88rem; font-weight: 700;
-      cursor: pointer; text-align: left; transition: background .15s, color .15s, border-color .15s;
+      cursor: pointer; text-align: left;
     }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
-    .nav-btn.active {
-      background: rgba(0, 242, 254, 0.11);
-      border-color: rgba(0, 242, 254, 0.35);
-      color: var(--cyan);
-    }
+    .nav-btn.active { background: rgba(0, 242, 254, 0.11); border-color: rgba(0, 242, 254, 0.35); color: var(--cyan); }
     .nav-count {
       font-size: .72rem; font-weight: 800; background: #141b36; color: var(--text);
       padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border);
@@ -104,29 +83,16 @@
     .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 
     .main-area { padding: 22px 26px 48px; max-width: 1160px; width: 100%; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-      gap: 12px; margin-bottom: 20px;
-    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* KPIs */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px; margin-bottom: 18px;
-    }
-    .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
     .kpi-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
     .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text); }
     .kpi-val.cyan { color: var(--cyan); }
 
-    /* Cards & Forms */
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px; margin-bottom: 18px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
     label { display: block; font-size: .8rem; color: var(--muted); margin: 10px 0 5px; font-weight: 700; }
     input, select, textarea {
       width: 100%; background: #090d1d; border: 1px solid var(--border);
@@ -134,22 +100,18 @@
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
     input:disabled { opacity: .45; cursor: not-allowed; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .span-2 { grid-column: span 2; }
 
     .stock-toggle-box {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: #090d1d; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 12px; margin-top: 6px;
+      background: #090d1d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-top: 6px;
     }
     .stock-toggle-box span { font-size: .82rem; color: var(--text); font-weight: 700; }
     .stock-toggle-box small { display: block; font-size: .72rem; color: var(--muted); font-weight: 500; }
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background: #263159;
-      border-radius: 999px; transition: .2s;
-    }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #263159; border-radius: 999px; transition: .2s; }
     .slider:before {
       content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
       background: #fff; border-radius: 50%; transition: .2s;
@@ -157,17 +119,12 @@
     .switch input:checked + .slider { background: linear-gradient(135deg, var(--cyan), var(--violet)); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
 
-    .media-grid {
-      display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: start; margin-top: 10px;
-    }
-    .preview-box {
-      background: #090d1d; border: 1px dashed var(--border); border-radius: 12px;
-      padding: 10px; display: flex; flex-direction: column; gap: 8px;
-    }
+    .media-grid { display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: start; margin-top: 10px; }
+    .preview-box { background: #090d1d; border: 1px dashed var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .preview-frame {
       width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
       background: #141a35; display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: .78rem; font-weight: 500; text-align: center;
+      color: var(--muted); font-size: .78rem; text-align: center;
     }
     .preview-frame.logo-frame { width: 88px; height: 88px; aspect-ratio: 1 / 1; margin: 0 auto; }
     .preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -175,8 +132,7 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: .88rem;
-      cursor: pointer; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914;
-      margin-top: 12px;
+      cursor: pointer; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914; margin-top: 12px;
     }
     .btn-sec { background: #161d3a; color: var(--text); border: 1px solid var(--border); font-weight: 700; }
     .btn-sm { padding: 6px 11px; font-size: .78rem; margin-top: 0; }
@@ -186,27 +142,16 @@
     .msg { font-size: .84rem; font-weight: 700; margin-top: 10px; color: var(--cyan); min-height: 18px; }
     .msg.err { color: var(--danger); }
 
-    /* Toolbar & Items */
     .list-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .list-toolbar input { flex: 1; min-width: 200px; }
     .list-toolbar select { width: auto; min-width: 150px; }
 
-    .item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      border-top: 1px solid var(--border); padding: 12px 0;
-    }
-    .item:hover { background: rgba(255, 255, 255, 0.015); }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--border); padding: 12px 0; }
     .item-left { display: flex; align-items: center; gap: 12px; }
-    .item-thumb {
-      width: 76px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px;
-      background: #141a35; border: 1px solid var(--border); flex-shrink: 0;
-    }
+    .item-thumb { width: 76px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: #141a35; border: 1px solid var(--border); flex-shrink: 0; }
     .item-info strong { font-weight: 800; }
-    .item-info small { color: var(--muted); display: block; margin-top: 3px; white-space: pre-line; font-weight: 500; }
-    .pill {
-      display: inline-block; font-size: .7rem; font-weight: 800;
-      padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle;
-    }
+    .item-info small { color: var(--muted); display: block; margin-top: 3px; white-space: pre-line; }
+    .pill { display: inline-block; font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
     .pill-cyan { background: rgba(0, 242, 254, 0.16); color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.4); }
     .pill-warn { background: rgba(255, 159, 28, 0.16); color: #ffd188; border: 1px solid rgba(255, 159, 28, 0.4); }
     .pill-muted { background: rgba(152, 162, 195, 0.14); color: var(--muted); }
@@ -214,11 +159,7 @@
 
     @media (max-width: 860px) {
       .app-shell { grid-template-columns: 1fr; }
-      aside {
-        position: static; height: auto; flex-direction: row; flex-wrap: wrap;
-        align-items: center; border-right: none; border-bottom: 1px solid var(--border);
-        padding: 12px;
-      }
+      aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
       .side-brand { width: 100%; padding-bottom: 10px; margin-bottom: 4px; }
       .nav-btn { width: auto; flex: 1 1 auto; }
       .side-footer { width: 100%; flex-direction: row; border-top: none; padding-top: 4px; }
@@ -230,7 +171,6 @@
 </head>
 <body>
 
-  <!-- Login -->
   <div id="loginView" class="login-shell">
     <div class="login-box">
       <div class="brand-row">
@@ -249,7 +189,6 @@
     </div>
   </div>
 
-  <!-- Admin -->
   <div id="adminView" class="app-shell hidden">
     <aside>
       <div class="side-brand">
@@ -295,97 +234,53 @@
         </div>
       </div>
 
-      <!-- KPIs -->
       <section class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Productos</div>
-          <div class="kpi-val" id="kpiTotal">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Visibles</div>
-          <div class="kpi-val cyan" id="kpiActive">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Con secundaria</div>
-          <div class="kpi-val" id="kpiSec">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Portadas activas</div>
-          <div class="kpi-val" id="kpiBanners">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Preguntas FAQ</div>
-          <div class="kpi-val" id="kpiFaqs">0</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Tasa USD / Bs.</div>
-          <div class="kpi-val cyan" id="kpiRate">1100</div>
-        </div>
+        <div class="kpi"><div class="kpi-label">Productos</div><div class="kpi-val" id="kpiTotal">0</div></div>
+        <div class="kpi"><div class="kpi-label">Visibles</div><div class="kpi-val cyan" id="kpiActive">0</div></div>
+        <div class="kpi"><div class="kpi-label">Con secundaria</div><div class="kpi-val" id="kpiSec">0</div></div>
+        <div class="kpi"><div class="kpi-label">Portadas activas</div><div class="kpi-val" id="kpiBanners">0</div></div>
+        <div class="kpi"><div class="kpi-label">Estanterías</div><div class="kpi-val" id="kpiShelves">0</div></div>
+        <div class="kpi"><div class="kpi-label">Preguntas FAQ</div><div class="kpi-val" id="kpiFaqs">0</div></div>
+        <div class="kpi"><div class="kpi-label">Tasa USD / Bs.</div><div class="kpi-val cyan" id="kpiRate">1100</div></div>
       </section>
 
-      <!-- TAB: PRODUCTOS -->
       <section id="tab-products">
         <div class="card" id="prodCard">
           <h2 id="prodFormTitle">Agregar producto al catálogo</h2>
           <form id="prodForm">
             <div class="row">
-              <div>
-                <label for="pName">Nombre</label>
-                <input id="pName" required placeholder="Ej: Marvel's Spider-Man 2" />
-              </div>
+              <div><label for="pName">Nombre</label><input id="pName" required placeholder="Ej: Marvel's Spider-Man 2" /></div>
               <div>
                 <label for="pCat">Categoría</label>
                 <select id="pCat">
-                  <option value="PS4">PS4</option>
-                  <option value="PS5">PS5</option>
-                  <option value="PS4_PS5">PS4 / PS5</option>
-                  <option value="Steam">Steam</option>
-                  <option value="Streaming">Streaming</option>
+                  <option value="PS4">PS4</option><option value="PS5">PS5</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option>
                 </select>
               </div>
-              <div>
-                <label for="pBadge">Etiqueta (opcional)</label>
-                <input id="pBadge" placeholder="Ej: OFERTA / Nuevo" />
-              </div>
+              <div><label for="pBadge">Etiqueta (opcional)</label><input id="pBadge" placeholder="Ej: OFERTA / Nuevo" /></div>
             </div>
-
             <div class="row" style="align-items:end;">
-              <div>
-                <label for="pPrice1">Precio Principal / Único (USD)</label>
-                <input id="pPrice1" type="number" step="0.01" required placeholder="14.00" />
-              </div>
+              <div><label for="pPrice1">Precio Principal / Único (USD)</label><input id="pPrice1" type="number" step="0.01" required placeholder="14.00" /></div>
               <div id="secStockWrap">
                 <label for="pPrice2">Precio Secundaria (USD)</label>
                 <input id="pPrice2" type="number" step="0.01" placeholder="8.00" />
                 <div class="stock-toggle-box">
-                  <div>
-                    <span>Secundaria disponible</span>
-                    <small id="secStockHint">Si lo apagas o queda vacío, saldrá Sin stock.</small>
-                  </div>
-                  <label class="switch">
-                    <input id="pSecAvailable" type="checkbox" checked />
-                    <span class="slider"></span>
-                  </label>
+                  <div><span>Secundaria disponible</span><small id="secStockHint">Si lo apagas o queda vacío, saldrá Sin stock.</small></div>
+                  <label class="switch"><input id="pSecAvailable" type="checkbox" checked /><span class="slider"></span></label>
                 </div>
               </div>
             </div>
-
             <div class="media-grid">
               <div>
-                <label for="pFile">Subir imagen nueva (bucket playhub-media)</label>
-                <input id="pFile" type="file" accept="image/*" />
-                <label for="pUrl">O pegar enlace directo de imagen (https://...)</label>
-                <input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
+                <label for="pFile">Subir imagen nueva (bucket playhub-media)</label><input id="pFile" type="file" accept="image/*" />
+                <label for="pUrl">O pegar enlace directo de imagen (https://...)</label><input id="pUrl" type="url" placeholder="https://ejemplo.com/portada.jpg" />
               </div>
               <div class="preview-box">
                 <div class="preview-frame" id="previewFrame">Vista previa 16:10</div>
                 <button id="btnClearImg" class="btn btn-sec btn-sm" type="button">Limpiar imagen</button>
               </div>
             </div>
-
             <label for="pDesc">Descripción breve</label>
             <textarea id="pDesc" rows="2" placeholder="Detalle corto del juego o servicio"></textarea>
-
             <div class="form-actions">
               <button id="btnSubmitProd" class="btn" type="submit">Guardar producto</button>
               <button id="btnCancelEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
@@ -400,54 +295,62 @@
             <input id="prodSearch" type="search" placeholder="Filtrar por nombre..." />
             <select id="prodFilterCat">
               <option value="ALL">Todas las categorías</option>
-              <option value="PS4">PS4</option>
-              <option value="PS5">PS5</option>
-              <option value="PS4_PS5">PS4 / PS5</option>
-              <option value="Steam">Steam</option>
-              <option value="Streaming">Streaming</option>
+              <option value="PS4">PS4</option><option value="PS5">PS5</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option>
             </select>
           </div>
           <div id="prodList"></div>
         </div>
       </section>
 
-      <!-- TAB: PORTADAS -->
       <section id="tab-banners" class="hidden">
-        <div class="card" id="bannerCard">
-          <h2 id="bannerFormTitle">Portadas / Carrusel del catálogo</h2>
-          <form id="bannerForm">
+        <div class="card" id="shelfCard">
+          <h2 id="shelfFormTitle">Estanterías de la Portada <span class="pill pill-cyan">Vista Inicio</span></h2>
+          <p style="color:var(--muted);font-size:.84rem;margin-bottom:10px;">
+            Configura las filas cortas que ve el cliente al entrar (antes del botón <strong>Ver catálogo completo</strong>).
+          </p>
+          <form id="shelfForm">
             <div class="row">
+              <div class="span-2"><label for="sTitle">Título del estante</label><input id="sTitle" required placeholder="Ej: Ofertas de la semana" /></div>
               <div>
-                <label for="bTitle">Título principal</label>
-                <input id="bTitle" required placeholder="Ej: Estrenos PS5 y PS4" />
-              </div>
-              <div>
-                <label for="bOrder">Orden (0, 1, 2...)</label>
-                <input id="bOrder" type="number" value="0" />
-              </div>
-              <div>
-                <label for="bCtaText">Texto del botón</label>
-                <input id="bCtaText" value="Ver catálogo" />
+                <label for="sCat">Qué mostrar</label>
+                <select id="sCat">
+                  <option value="ALL">Todos los productos</option><option value="OFFERS">Solo Ofertas</option><option value="PS5">PS5</option><option value="PS4">PS4</option><option value="PS4_PS5">PS4 / PS5</option><option value="Steam">PC Steam</option><option value="Streaming">Streaming</option>
+                </select>
               </div>
             </div>
-            <label for="bSubtitle">Texto / subtítulo</label>
-            <input id="bSubtitle" placeholder="Ej: Cuentas verificadas y entrega inmediata." />
-            <label for="bCtaUrl">Enlace del botón (opcional)</label>
-            <input id="bCtaUrl" value="#catalogo" />
+            <div class="row">
+              <div><label for="sLimit">Cantidad máxima de juegos</label><input id="sLimit" type="number" min="1" max="12" value="6" /></div>
+              <div><label for="sOrder">Orden (0, 1, 2...)</label><input id="sOrder" type="number" value="0" /></div>
+            </div>
+            <div class="form-actions">
+              <button id="btnSubmitShelf" class="btn" type="submit">Guardar estante</button>
+              <button id="btnCancelShelfEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
+            </div>
+          </form>
+          <div id="shelfMsg" class="msg"></div>
+          <div id="shelfList" style="margin-top:14px;"></div>
+        </div>
 
+        <div class="card" id="bannerCard">
+          <h2 id="bannerFormTitle">Carrusel principal (Hero)</h2>
+          <form id="bannerForm">
+            <div class="row">
+              <div><label for="bTitle">Título principal</label><input id="bTitle" required placeholder="Ej: Estrenos PS5 y PS4" /></div>
+              <div><label for="bOrder">Orden (0, 1, 2...)</label><input id="bOrder" type="number" value="0" /></div>
+              <div><label for="bCtaText">Texto del botón</label><input id="bCtaText" value="Ver catálogo" /></div>
+            </div>
+            <label for="bSubtitle">Texto / subtítulo</label><input id="bSubtitle" placeholder="Ej: Cuentas verificadas y entrega inmediata." />
+            <label for="bCtaUrl">Enlace del botón (opcional)</label><input id="bCtaUrl" value="#catalogo" />
             <div class="media-grid">
               <div>
-                <label for="bFile">Subir imagen de portada (bucket playhub-media)</label>
-                <input id="bFile" type="file" accept="image/*" />
-                <label for="bUrl">O pegar enlace directo de portada (https://...)</label>
-                <input id="bUrl" type="url" placeholder="https://ejemplo.com/banner.jpg" />
+                <label for="bFile">Subir imagen de portada (bucket playhub-media)</label><input id="bFile" type="file" accept="image/*" />
+                <label for="bUrl">O pegar enlace directo de portada (https://...)</label><input id="bUrl" type="url" placeholder="https://ejemplo.com/banner.jpg" />
               </div>
               <div class="preview-box">
                 <div class="preview-frame" id="bannerPreviewFrame">Portada 16:10</div>
                 <button id="btnClearBannerImg" class="btn btn-sec btn-sm" type="button">Limpiar portada</button>
               </div>
             </div>
-
             <div class="form-actions">
               <button id="btnSubmitBanner" class="btn" type="submit">Guardar portada</button>
               <button id="btnCancelBannerEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
@@ -458,59 +361,31 @@
         </div>
       </section>
 
-      <!-- TAB: CONTACTOS -->
       <section id="tab-contacts" class="hidden">
         <div class="card">
           <h2>Canales de contacto y redes sociales</h2>
-          <p style="color:var(--muted);font-size:.86rem;margin-bottom:12px;">
-            Actualiza aquí el WhatsApp y las redes de Play Hub!. Los botones de pedido y el botón flotante del catálogo usarán estos datos sin editar código.
-          </p>
           <form id="contactsForm">
             <div class="row">
-              <div>
-                <label for="cWhatsapp">Teléfono / WhatsApp (con código de país, ej. 584121234567)</label>
-                <input id="cWhatsapp" type="tel" autocomplete="off" placeholder="584121234567" />
-              </div>
-              <div>
-                <label for="cInstagram">Enlace o usuario de Instagram</label>
-                <input id="cInstagram" type="text" autocomplete="off" placeholder="https://instagram.com/playhub_gamer o playhub_gamer" />
-              </div>
+              <div><label for="cWhatsapp">Teléfono / WhatsApp (ej. 584121234567)</label><input id="cWhatsapp" type="tel" autocomplete="off" placeholder="584121234567" /></div>
+              <div><label for="cInstagram">Enlace o usuario de Instagram</label><input id="cInstagram" type="text" autocomplete="off" placeholder="https://instagram.com/playhub_gamer" /></div>
             </div>
             <div class="row">
-              <div>
-                <label for="cFacebook">Enlace de Facebook (opcional)</label>
-                <input id="cFacebook" type="url" autocomplete="off" placeholder="https://facebook.com/tu-pagina" />
-              </div>
-              <div>
-                <label for="cTiktok">Enlace de TikTok (opcional)</label>
-                <input id="cTiktok" type="url" autocomplete="off" placeholder="https://tiktok.com/@tu_usuario" />
-              </div>
+              <div><label for="cFacebook">Enlace de Facebook (opcional)</label><input id="cFacebook" type="url" autocomplete="off" placeholder="https://facebook.com/tu-pagina" /></div>
+              <div><label for="cTiktok">Enlace de TikTok (opcional)</label><input id="cTiktok" type="url" autocomplete="off" placeholder="https://tiktok.com/@tu_usuario" /></div>
             </div>
-            <div class="form-actions">
-              <button id="btnSaveContacts" class="btn" type="submit">Guardar contactos</button>
-            </div>
+            <div class="form-actions"><button id="btnSaveContacts" class="btn" type="submit">Guardar contactos</button></div>
           </form>
           <div id="contactsMsg" class="msg"></div>
         </div>
       </section>
 
-      <!-- TAB: PREGUNTAS FRECUENTES -->
       <section id="tab-faqs" class="hidden">
         <div class="card" id="faqCard">
           <h2 id="faqFormTitle">Agregar pregunta frecuente</h2>
-          <p style="color:var(--muted);font-size:.84rem;margin-bottom:10px;">
-            Se muestran al final del catálogo en un acordeón plegable (en móvil abren una a la vez para no ocupar espacio).
-          </p>
           <form id="faqForm">
             <div class="row">
-              <div class="span-2">
-                <label for="fQuestion">Pregunta</label>
-                <input id="fQuestion" required placeholder="Ej: ¿Cuál es la diferencia entre Cuenta Principal y Secundaria?" />
-              </div>
-              <div>
-                <label for="fOrder">Orden (0, 1, 2...)</label>
-                <input id="fOrder" type="number" value="0" />
-              </div>
+              <div class="span-2"><label for="fQuestion">Pregunta</label><input id="fQuestion" required placeholder="Ej: ¿Cuál es la diferencia entre Cuenta Principal y Secundaria?" /></div>
+              <div><label for="fOrder">Orden (0, 1, 2...)</label><input id="fOrder" type="number" value="0" /></div>
             </div>
             <label for="fAnswer">Respuesta / Explicación</label>
             <textarea id="fAnswer" rows="4" required placeholder="Escribe aquí la explicación clara para el cliente..."></textarea>
@@ -524,27 +399,18 @@
         </div>
       </section>
 
-      <!-- TAB: TASA Y LOGO -->
       <section id="tab-settings" class="hidden">
         <div class="card">
           <h2>Tasa de cambio y logo de la marca</h2>
           <div class="row" style="align-items:end;">
-            <div>
-              <label for="rateInput">Tasa actual (sin puntos de miles, ej. 1100)</label>
-              <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" />
-            </div>
-            <div>
-              <button id="btnSaveRate" class="btn" style="width:100%;margin-top:0;" type="button">Guardar tasa</button>
-            </div>
+            <div><label for="rateInput">Tasa actual (sin puntos de miles, ej. 1100)</label><input id="rateInput" type="text" inputmode="decimal" autocomplete="off" /></div>
+            <div><button id="btnSaveRate" class="btn" style="width:100%;margin-top:0;" type="button">Guardar tasa</button></div>
           </div>
           <div id="rateMsg" class="msg"></div>
-
           <div class="media-grid" style="margin-top:18px;">
             <div>
-              <label for="logoFile">Subir logo (bucket playhub-media)</label>
-              <input id="logoFile" type="file" accept="image/*" />
-              <label for="logoUrl">O pegar enlace directo del logo (https://...)</label>
-              <input id="logoUrl" type="url" placeholder="https://ejemplo.com/logo.png" />
+              <label for="logoFile">Subir logo (bucket playhub-media)</label><input id="logoFile" type="file" accept="image/*" />
+              <label for="logoUrl">O pegar enlace directo del logo (https://...)</label><input id="logoUrl" type="url" placeholder="https://ejemplo.com/logo.png" />
               <div class="form-actions">
                 <button id="btnSaveLogo" class="btn" type="button">Guardar logo</button>
                 <button id="btnClearLogo" class="btn btn-sec" type="button">Usar logo por defecto</button>
@@ -566,42 +432,24 @@
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let productsCache = [];
-    let bannersCache = [];
-    let faqsCache = [];
+    let productsCache = [], bannersCache = [], shelvesCache = [], faqsCache = [];
     let savedLogoUrl = '';
-    let contactsCache = {
-      whatsapp_number: '',
-      instagram_url: '',
-      facebook_url: '',
-      tiktok_url: ''
-    };
-    let objectPreviewUrl = '';
-    let bannerPreviewObjUrl = '';
-    let logoPreviewObjUrl = '';
-    let editingId = null;
-    let editingOriginalImage = '';
-    let editingBannerId = null;
-    let editingBannerOriginalImage = '';
-    let editingFaqId = null;
+    let contactsCache = { whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' };
+    let objectPreviewUrl = '', bannerPreviewObjUrl = '', logoPreviewObjUrl = '';
+    let editingId = null, editingOriginalImage = '';
+    let editingBannerId = null, editingBannerOriginalImage = '';
+    let editingShelfId = null, editingFaqId = null;
 
-    function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
-    function setMsg(id, text, isErr = false) {
+    const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
+    const setMsg = (id, text, isErr = false) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = text;
       el.className = isErr ? 'msg err' : 'msg';
-    }
-
-    function isConsoleCat(cat) {
-      return cat === 'PS4' || cat === 'PS5' || cat === 'PS4_PS5';
-    }
-
-    function normalizePhone(raw) {
-      return String(raw || '').replace(/\D+/g, '');
-    }
-
-    function normalizeSocialUrl(raw, platform) {
+    };
+    const isConsoleCat = (cat) => cat === 'PS4' || cat === 'PS5' || cat === 'PS4_PS5';
+    const normalizePhone = (raw) => String(raw || '').replace(/\D+/g, '');
+    const normalizeSocialUrl = (raw, platform) => {
       const val = String(raw || '').trim();
       if (!val) return '';
       if (/^https?:\/\//i.test(val)) return val;
@@ -610,7 +458,7 @@
       if (platform === 'tiktok') return `https://tiktok.com/@${cleanHandle}`;
       if (platform === 'facebook') return `https://facebook.com/${cleanHandle}`;
       return `https://${val}`;
-    }
+    };
 
     function syncSecondaryStockUI() {
       const cat = document.getElementById('pCat').value;
@@ -618,34 +466,24 @@
       const price2 = document.getElementById('pPrice2');
       const avail = document.getElementById('pSecAvailable');
       const hint = document.getElementById('secStockHint');
-
-      if (!isConsoleCat(cat)) {
-        wrap.classList.add('hidden');
-        price2.value = '';
-        avail.checked = false;
-        return;
-      }
+      if (!isConsoleCat(cat)) { wrap.classList.add('hidden'); price2.value = ''; avail.checked = false; return; }
       wrap.classList.remove('hidden');
       price2.disabled = !avail.checked;
-      hint.textContent = avail.checked
-        ? 'Si queda vacío o en 0, en el catálogo saldrá Sin stock.'
-        : 'Marcado como Sin stock en Secundaria.';
+      hint.textContent = avail.checked ? 'Si queda vacío o en 0, en el catálogo saldrá Sin stock.' : 'Marcado como Sin stock en Secundaria.';
     }
 
     function switchTab(tab) {
       const headings = {
         products: 'Gestión de <span>Productos</span>',
-        banners: 'Portadas y <span>Carrusel</span>',
+        banners: 'Portadas y <span>Estanterías</span>',
         contacts: 'Canales de <span>Contacto</span>',
         faqs: 'Preguntas <span>Frecuentes</span>',
         settings: 'Tasa y <span>Marca</span>'
       };
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.getElementById('tab-products').classList.toggle('hidden', tab !== 'products');
-      document.getElementById('tab-banners').classList.toggle('hidden', tab !== 'banners');
-      document.getElementById('tab-contacts').classList.toggle('hidden', tab !== 'contacts');
-      document.getElementById('tab-faqs').classList.toggle('hidden', tab !== 'faqs');
-      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+      ['products', 'banners', 'contacts', 'faqs', 'settings'].forEach(k => {
+        document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== tab);
+      });
       document.getElementById('pageHeading').innerHTML = headings[tab] || headings.products;
     }
 
@@ -653,17 +491,15 @@
       const total = productsCache.length;
       const active = productsCache.filter(p => p.active).length;
       const withSec = productsCache.filter(p => isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0).length;
-      const activeBanners = bannersCache.filter(b => b.active).length;
-      const rateVal = document.getElementById('rateInput').value.trim() || '1100';
-
       document.getElementById('kpiTotal').textContent = total;
       document.getElementById('kpiActive').textContent = active;
       document.getElementById('kpiSec').textContent = withSec;
-      document.getElementById('kpiBanners').textContent = activeBanners;
+      document.getElementById('kpiBanners').textContent = bannersCache.filter(b => b.active).length;
+      document.getElementById('kpiShelves').textContent = shelvesCache.length;
       document.getElementById('kpiFaqs').textContent = faqsCache.length;
-      document.getElementById('kpiRate').textContent = rateVal;
+      document.getElementById('kpiRate').textContent = document.getElementById('rateInput').value.trim() || '1100';
       document.getElementById('navProdCount').textContent = total;
-      document.getElementById('navBannerCount').textContent = bannersCache.length;
+      document.getElementById('navBannerCount').textContent = bannersCache.length + shelvesCache.length;
       document.getElementById('navFaqCount').textContent = faqsCache.length;
     }
 
@@ -691,14 +527,9 @@
       const file = document.getElementById('logoFile').files[0];
       const urlVal = document.getElementById('logoUrl').value.trim() || fallbackUrl;
       if (logoPreviewObjUrl) { URL.revokeObjectURL(logoPreviewObjUrl); logoPreviewObjUrl = ''; }
-      if (file) {
-        logoPreviewObjUrl = URL.createObjectURL(file);
-        frame.innerHTML = `<img src="${logoPreviewObjUrl}" alt="Logo" />`;
-      } else if (urlVal) {
-        frame.innerHTML = `<img src="${urlVal}" alt="Logo" onerror="this.parentElement.textContent='Error'" />`;
-      } else {
-        frame.textContent = 'Logo';
-      }
+      if (file) { logoPreviewObjUrl = URL.createObjectURL(file); frame.innerHTML = `<img src="${logoPreviewObjUrl}" alt="Logo" />`; }
+      else if (urlVal) { frame.innerHTML = `<img src="${urlVal}" alt="Logo" onerror="this.parentElement.textContent='Error'" />`; }
+      else { frame.textContent = 'Logo'; }
     }
 
     function updateBannerPreview(fallbackUrl = '') {
@@ -706,14 +537,9 @@
       const file = document.getElementById('bFile').files[0];
       const urlVal = document.getElementById('bUrl').value.trim() || fallbackUrl;
       if (bannerPreviewObjUrl) { URL.revokeObjectURL(bannerPreviewObjUrl); bannerPreviewObjUrl = ''; }
-      if (file) {
-        bannerPreviewObjUrl = URL.createObjectURL(file);
-        frame.innerHTML = `<img src="${bannerPreviewObjUrl}" alt="Portada" />`;
-      } else if (urlVal) {
-        frame.innerHTML = `<img src="${urlVal}" alt="Portada" onerror="this.parentElement.textContent='Enlace no válido'" />`;
-      } else {
-        frame.textContent = 'Portada 16:10';
-      }
+      if (file) { bannerPreviewObjUrl = URL.createObjectURL(file); frame.innerHTML = `<img src="${bannerPreviewObjUrl}" alt="Portada" />`; }
+      else if (urlVal) { frame.innerHTML = `<img src="${urlVal}" alt="Portada" onerror="this.parentElement.textContent='Enlace no válido'" />`; }
+      else { frame.textContent = 'Portada 16:10'; }
     }
 
     function updatePreview(fallbackUrl = '') {
@@ -721,42 +547,40 @@
       const file = document.getElementById('pFile').files[0];
       const urlVal = document.getElementById('pUrl').value.trim() || fallbackUrl;
       if (objectPreviewUrl) { URL.revokeObjectURL(objectPreviewUrl); objectPreviewUrl = ''; }
-      if (file) {
-        objectPreviewUrl = URL.createObjectURL(file);
-        frame.innerHTML = `<img src="${objectPreviewUrl}" alt="Vista previa" />`;
-      } else if (urlVal) {
-        frame.innerHTML = `<img src="${urlVal}" alt="Vista previa" onerror="this.parentElement.textContent='Enlace no válido o bloqueado'" />`;
-      } else {
-        frame.textContent = 'Vista previa 16:10';
-      }
+      if (file) { objectPreviewUrl = URL.createObjectURL(file); frame.innerHTML = `<img src="${objectPreviewUrl}" alt="Vista previa" />`; }
+      else if (urlVal) { frame.innerHTML = `<img src="${urlVal}" alt="Vista previa" onerror="this.parentElement.textContent='Enlace no válido'" />`; }
+      else { frame.textContent = 'Vista previa 16:10'; }
     }
 
     function resetProductForm() {
-      editingId = null;
-      editingOriginalImage = '';
+      editingId = null; editingOriginalImage = '';
       document.getElementById('prodForm').reset();
       document.getElementById('pSecAvailable').checked = true;
       document.getElementById('prodFormTitle').innerHTML = 'Agregar producto al catálogo';
       document.getElementById('btnSubmitProd').textContent = 'Guardar producto';
       document.getElementById('btnCancelEdit').classList.add('hidden');
-      syncSecondaryStockUI();
-      updatePreview('');
+      syncSecondaryStockUI(); updatePreview('');
     }
-
     function resetBannerForm() {
-      editingBannerId = null;
-      editingBannerOriginalImage = '';
+      editingBannerId = null; editingBannerOriginalImage = '';
       document.getElementById('bannerForm').reset();
       document.getElementById('bOrder').value = '0';
       document.getElementById('bCtaText').value = 'Ver catálogo';
       document.getElementById('bCtaUrl').value = '#catalogo';
-      document.getElementById('bannerFormTitle').innerHTML = 'Portadas / Carrusel del catálogo';
+      document.getElementById('bannerFormTitle').innerHTML = 'Carrusel principal (Hero)';
       document.getElementById('btnSubmitBanner').textContent = 'Guardar portada';
-      document.getElementById('btnCancelBannerEdit').classList.remove('hidden');
       document.getElementById('btnCancelBannerEdit').classList.add('hidden');
       updateBannerPreview('');
     }
-
+    function resetShelfForm() {
+      editingShelfId = null;
+      document.getElementById('shelfForm').reset();
+      document.getElementById('sLimit').value = '6';
+      document.getElementById('sOrder').value = String(shelvesCache.length);
+      document.getElementById('shelfFormTitle').innerHTML = 'Estanterías de la Portada <span class="pill pill-cyan">Vista Inicio</span>';
+      document.getElementById('btnSubmitShelf').textContent = 'Guardar estante';
+      document.getElementById('btnCancelShelfEdit').classList.add('hidden');
+    }
     function resetFaqForm() {
       editingFaqId = null;
       document.getElementById('faqForm').reset();
@@ -771,22 +595,16 @@
       document.getElementById('adminView').classList.remove('hidden');
       document.getElementById('userEmail').textContent = user.email;
       syncSecondaryStockUI();
-      await Promise.all([loadConfig(), loadBanners(), loadProducts(), loadFaqs()]);
+      await Promise.all([loadConfig(), loadBanners(), loadShelves(), loadProducts(), loadFaqs()]);
       updateKPIs();
     }
-
     function showLogin() {
       document.getElementById('adminView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
 
     async function loadConfig() {
-      const { data, error } = await sb
-        .from('store_config')
-        .select('rate, logo_url, whatsapp_number, instagram_url, facebook_url, tiktok_url')
-        .eq('id', 1)
-        .maybeSingle();
-
+      const { data, error } = await sb.from('store_config').select('rate, logo_url, whatsapp_number, instagram_url, facebook_url, tiktok_url').eq('id', 1).maybeSingle();
       if (error) {
         const fallback = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle();
         if (fallback.data) applyConfigFields(fallback.data);
@@ -795,7 +613,6 @@
       if (data) applyConfigFields(data);
       updateKPIs();
     }
-
     function applyConfigFields(data) {
       if (data.rate != null) {
         const num = parseRateInput(data.rate);
@@ -804,7 +621,6 @@
       savedLogoUrl = data.logo_url || '';
       document.getElementById('logoUrl').value = savedLogoUrl;
       updateLogoPreview(savedLogoUrl);
-
       contactsCache = {
         whatsapp_number: normalizePhone(data.whatsapp_number || ''),
         instagram_url: data.instagram_url || '',
@@ -817,16 +633,34 @@
       document.getElementById('cTiktok').value = contactsCache.tiktok_url;
     }
 
+    async function loadShelves() {
+      const { data, error } = await sb.from('shelves').select('*').order('sort_order', { ascending: true });
+      const list = document.getElementById('shelfList');
+      if (error) { list.innerHTML = '<p style="color:var(--muted);">Ejecuta el SQL de la tabla <code>shelves</code> en Supabase.</p>'; return; }
+      shelvesCache = data || []; updateKPIs();
+      if (!shelvesCache.length) { list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin estanterías creadas aún.</p>'; return; }
+      const catNames = { ALL: 'Todos', OFFERS: 'Solo Ofertas', PS5: 'PS5', PS4: 'PS4', PS4_PS5: 'PS4 / PS5', Steam: 'Steam', Streaming: 'Streaming' };
+      list.innerHTML = shelvesCache.map(s => `
+        <div class="item">
+          <div class="item-info" style="flex:1;min-width:200px;">
+            <strong>${s.title}</strong>
+            <span class="pill ${s.active ? 'pill-cyan' : 'pill-muted'}">${s.active ? 'Visible' : 'Oculta'}</span>
+            <small>Orden ${s.sort_order ?? 0} · Filtro: ${catNames[s.category] || s.category} · Máx. ${s.item_limit ?? 6} juegos</small>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sec btn-sm" onclick="startEditShelf('${s.id}')">Editar</button>
+            <button class="btn btn-sec btn-sm" onclick="toggleShelf('${s.id}', ${!s.active})">${s.active ? 'Ocultar' : 'Mostrar'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteShelf('${s.id}')">Eliminar</button>
+          </div>
+        </div>`).join('');
+    }
+
     async function loadBanners() {
       const { data, error } = await sb.from('banners').select('*').order('sort_order', { ascending: true });
       const list = document.getElementById('bannerList');
       if (error) { list.textContent = error.message; return; }
-      bannersCache = data || [];
-      updateKPIs();
-      if (!bannersCache.length) {
-        list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin portadas registradas (se usa la portada por defecto).</p>';
-        return;
-      }
+      bannersCache = data || []; updateKPIs();
+      if (!bannersCache.length) { list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin portadas registradas.</p>'; return; }
       list.innerHTML = bannersCache.map(b => `
         <div class="item">
           <div class="item-left">
@@ -842,43 +676,25 @@
             <button class="btn btn-sec btn-sm" onclick="toggleBanner('${b.id}', ${!b.active})">${b.active ? 'Ocultar' : 'Mostrar'}</button>
             <button class="btn btn-danger btn-sm" onclick="deleteBanner('${b.id}')">Eliminar</button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     function renderProductsList() {
       const list = document.getElementById('prodList');
       const q = (document.getElementById('prodSearch').value || '').trim().toLowerCase();
       const cat = document.getElementById('prodFilterCat').value;
-
-      const filtered = productsCache.filter(p => {
-        const matchCat = cat === 'ALL' || p.category === cat;
-        const matchName = !q || String(p.name || '').toLowerCase().includes(q);
-        return matchCat && matchName;
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = '<p style="color:var(--muted);padding:8px 0;">No hay productos que coincidan con el filtro.</p>';
-        return;
-      }
-
+      const filtered = productsCache.filter(p => (cat === 'ALL' || p.category === cat) && (!q || String(p.name || '').toLowerCase().includes(q)));
+      if (!filtered.length) { list.innerHTML = '<p style="color:var(--muted);padding:8px 0;">No hay productos que coincidan.</p>'; return; }
       list.innerHTML = filtered.map(p => {
         const isConsole = isConsoleCat(p.category);
         const hasSec = isConsole && p.price_secondary != null && Number(p.price_secondary) > 0;
-        const secPill = isConsole
-          ? (hasSec
-              ? `<span class="pill pill-cyan">Sec: $${Number(p.price_secondary).toFixed(2)}</span>`
-              : `<span class="pill pill-warn">Sec: Sin stock</span>`)
-          : '';
-
+        const secPill = isConsole ? (hasSec ? `<span class="pill pill-cyan">Sec: $${Number(p.price_secondary).toFixed(2)}</span>` : `<span class="pill pill-warn">Sec: Sin stock</span>`) : '';
         return `
           <div class="item">
             <div class="item-left">
               ${p.image_url ? `<img class="item-thumb" src="${p.image_url}" alt="${p.name}" />` : `<div class="item-thumb"></div>`}
               <div class="item-info">
-                <strong>${p.name}</strong>
-                <span class="pill pill-muted">${p.category}</span>
-                ${secPill}
+                <strong>${p.name}</strong><span class="pill pill-muted">${p.category}</span>${secPill}
                 <small>Pri: $${Number(p.price_primary).toFixed(2)} · ${p.active ? 'Visible' : 'Oculto'}${p.badge ? ' · ' + p.badge : ''}</small>
               </div>
             </div>
@@ -887,8 +703,7 @@
               <button class="btn btn-sec btn-sm" onclick="toggleActive('${p.id}', ${!p.active})">${p.active ? 'Ocultar' : 'Mostrar'}</button>
               <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Eliminar</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -896,24 +711,15 @@
       const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
       const list = document.getElementById('prodList');
       if (error) { list.textContent = error.message; return; }
-      productsCache = data || [];
-      updateKPIs();
-      renderProductsList();
+      productsCache = data || []; updateKPIs(); renderProductsList();
     }
 
     async function loadFaqs() {
       const { data, error } = await sb.from('faqs').select('*').order('sort_order', { ascending: true });
       const list = document.getElementById('faqList');
-      if (error) {
-        list.innerHTML = '<p style="color:var(--muted);">Ejecuta el SQL de la tabla <code>faqs</code> en Supabase para activar esta sección.</p>';
-        return;
-      }
-      faqsCache = data || [];
-      updateKPIs();
-      if (!faqsCache.length) {
-        list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin preguntas registradas aún.</p>';
-        return;
-      }
+      if (error) { list.innerHTML = '<p style="color:var(--muted);">Ejecuta el SQL de la tabla <code>faqs</code> en Supabase.</p>'; return; }
+      faqsCache = data || []; updateKPIs();
+      if (!faqsCache.length) { list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin preguntas registradas aún.</p>'; return; }
       list.innerHTML = faqsCache.map(f => `
         <div class="item">
           <div class="item-info" style="flex:1;min-width:220px;">
@@ -926,37 +732,57 @@
             <button class="btn btn-sec btn-sm" onclick="toggleFaq('${f.id}', ${!f.active})">${f.active ? 'Ocultar' : 'Mostrar'}</button>
             <button class="btn btn-danger btn-sm" onclick="deleteFaq('${f.id}')">Eliminar</button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
+
+    window.startEditShelf = (id) => {
+      const s = shelvesCache.find(item => String(item.id) === String(id));
+      if (!s) return;
+      switchTab('banners'); editingShelfId = s.id;
+      document.getElementById('sTitle').value = s.title || '';
+      document.getElementById('sCat').value = s.category || 'ALL';
+      document.getElementById('sLimit').value = s.item_limit ?? 6;
+      document.getElementById('sOrder').value = s.sort_order ?? 0;
+      document.getElementById('shelfFormTitle').innerHTML = `Editando estante <span class="pill pill-cyan">${s.title}</span>`;
+      document.getElementById('btnSubmitShelf').textContent = 'Actualizar estante';
+      document.getElementById('btnCancelShelfEdit').classList.remove('hidden');
+      document.getElementById('shelfCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.toggleShelf = async (id, nextState) => {
+      const { error } = await sb.from('shelves').update({ active: nextState }).eq('id', id);
+      if (error) return setMsg('shelfMsg', error.message, true);
+      loadShelves();
+    };
+    window.deleteShelf = async (id) => {
+      if (!confirm('¿Eliminar esta estantería de la portada?')) return;
+      const { error } = await sb.from('shelves').delete().eq('id', id);
+      if (error) return setMsg('shelfMsg', error.message, true);
+      if (String(editingShelfId) === String(id)) resetShelfForm();
+      loadShelves();
+    };
 
     window.startEditBanner = (id) => {
       const b = bannersCache.find(item => String(item.id) === String(id));
       if (!b) return;
-      switchTab('banners');
-      editingBannerId = b.id;
-      editingBannerOriginalImage = b.image_url || '';
+      switchTab('banners'); editingBannerId = b.id; editingBannerOriginalImage = b.image_url || '';
       document.getElementById('bTitle').value = b.title || '';
       document.getElementById('bOrder').value = b.sort_order ?? 0;
       document.getElementById('bCtaText').value = b.cta_text || 'Ver catálogo';
       document.getElementById('bSubtitle').value = b.subtitle || '';
       document.getElementById('bCtaUrl').value = b.cta_url || '#catalogo';
-      document.getElementById('bFile').value = '';
-      document.getElementById('bUrl').value = b.image_url || '';
+      document.getElementById('bFile').value = ''; document.getElementById('bUrl').value = b.image_url || '';
       document.getElementById('bannerFormTitle').innerHTML = `Editando portada <span class="pill pill-cyan">${b.title}</span>`;
       document.getElementById('btnSubmitBanner').textContent = 'Actualizar portada';
       document.getElementById('btnCancelBannerEdit').classList.remove('hidden');
       updateBannerPreview(editingBannerOriginalImage);
     };
-
     window.toggleBanner = async (id, nextState) => {
       const { error } = await sb.from('banners').update({ active: nextState }).eq('id', id);
       if (error) return setMsg('bannerMsg', error.message, true);
       loadBanners();
     };
-
     window.deleteBanner = async (id) => {
-      if (!confirm('¿Eliminar esta portada del carrusel?')) return;
+      if (!confirm('¿Eliminar esta portada?')) return;
       const { error } = await sb.from('banners').delete().eq('id', id);
       if (error) return setMsg('bannerMsg', error.message, true);
       if (String(editingBannerId) === String(id)) resetBannerForm();
@@ -966,38 +792,30 @@
     window.startEdit = (id) => {
       const p = productsCache.find(item => String(item.id) === String(id));
       if (!p) return;
-      switchTab('products');
-      editingId = p.id;
-      editingOriginalImage = p.image_url || '';
+      switchTab('products'); editingId = p.id; editingOriginalImage = p.image_url || '';
       document.getElementById('pName').value = p.name || '';
       document.getElementById('pCat').value = p.category || 'PS4';
       document.getElementById('pBadge').value = p.badge || '';
       document.getElementById('pPrice1').value = p.price_primary ?? '';
-
       const hasSec = isConsoleCat(p.category) && p.price_secondary != null && Number(p.price_secondary) > 0;
       document.getElementById('pSecAvailable').checked = hasSec;
       document.getElementById('pPrice2').value = hasSec ? p.price_secondary : '';
       syncSecondaryStockUI();
-
-      document.getElementById('pFile').value = '';
-      document.getElementById('pUrl').value = p.image_url || '';
+      document.getElementById('pFile').value = ''; document.getElementById('pUrl').value = p.image_url || '';
       document.getElementById('pDesc').value = p.description || '';
       document.getElementById('prodFormTitle').innerHTML = `Editando producto <span class="pill pill-cyan">${p.name}</span>`;
       document.getElementById('btnSubmitProd').textContent = 'Actualizar producto';
       document.getElementById('btnCancelEdit').classList.remove('hidden');
-      setMsg('prodMsg', 'Modifica los campos y pulsa "Actualizar producto".');
       updatePreview(editingOriginalImage);
       document.getElementById('prodCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-
     window.toggleActive = async (id, nextState) => {
       const { error } = await sb.from('products').update({ active: nextState }).eq('id', id);
       if (error) return setMsg('prodMsg', error.message, true);
       loadProducts();
     };
-
     window.deleteProduct = async (id) => {
-      if (!confirm('¿Eliminar este producto del catálogo?')) return;
+      if (!confirm('¿Eliminar este producto?')) return;
       const { error } = await sb.from('products').delete().eq('id', id);
       if (error) return setMsg('prodMsg', error.message, true);
       if (String(editingId) === String(id)) resetProductForm();
@@ -1007,8 +825,7 @@
     window.startEditFaq = (id) => {
       const f = faqsCache.find(item => String(item.id) === String(id));
       if (!f) return;
-      switchTab('faqs');
-      editingFaqId = f.id;
+      switchTab('faqs'); editingFaqId = f.id;
       document.getElementById('fQuestion').value = f.question || '';
       document.getElementById('fAnswer').value = f.answer || '';
       document.getElementById('fOrder').value = f.sort_order ?? 0;
@@ -1017,15 +834,13 @@
       document.getElementById('btnCancelFaqEdit').classList.remove('hidden');
       document.getElementById('faqCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-
     window.toggleFaq = async (id, nextState) => {
       const { error } = await sb.from('faqs').update({ active: nextState }).eq('id', id);
       if (error) return setMsg('faqMsg', error.message, true);
       loadFaqs();
     };
-
     window.deleteFaq = async (id) => {
-      if (!confirm('¿Eliminar esta pregunta frecuente?')) return;
+      if (!confirm('¿Eliminar esta pregunta?')) return;
       const { error } = await sb.from('faqs').delete().eq('id', id);
       if (error) return setMsg('faqMsg', error.message, true);
       if (String(editingFaqId) === String(id)) resetFaqForm();
@@ -1036,24 +851,34 @@
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) showAdmin(session.user);
 
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        on(btn, 'click', () => switchTab(btn.dataset.tab));
-      });
-
+      document.querySelectorAll('.nav-btn').forEach(btn => on(btn, 'click', () => switchTab(btn.dataset.tab)));
       on(document.getElementById('pCat'), 'change', syncSecondaryStockUI);
       on(document.getElementById('pSecAvailable'), 'change', () => {
-        if (!document.getElementById('pSecAvailable').checked) {
-          document.getElementById('pPrice2').value = '';
-        }
+        if (!document.getElementById('pSecAvailable').checked) document.getElementById('pPrice2').value = '';
         syncSecondaryStockUI();
       });
-
       on(document.getElementById('prodSearch'), 'input', renderProductsList);
       on(document.getElementById('prodFilterCat'), 'change', renderProductsList);
 
-      on(document.getElementById('contactsForm'), 'submit', async (e) => {
+      on(document.getElementById('btnCancelShelfEdit'), 'click', resetShelfForm);
+      on(document.getElementById('shelfForm'), 'submit', async (e) => {
         e.preventDefault();
-        setMsg('contactsMsg', 'Guardando contactos...');
+        setMsg('shelfMsg', editingShelfId ? 'Actualizando estante...' : 'Guardando estante...');
+        const payload = {
+          title: document.getElementById('sTitle').value.trim(),
+          category: document.getElementById('sCat').value,
+          item_limit: Math.max(1, Number(document.getElementById('sLimit').value || 6)),
+          sort_order: Number(document.getElementById('sOrder').value || 0)
+        };
+        const res = editingShelfId
+          ? await sb.from('shelves').update(payload).eq('id', editingShelfId)
+          : await sb.from('shelves').insert({ ...payload, active: true });
+        if (res.error) return setMsg('shelfMsg', res.error.message, true);
+        resetShelfForm(); setMsg('shelfMsg', 'Estantería guardada.'); loadShelves();
+      });
+
+      on(document.getElementById('contactsForm'), 'submit', async (e) => {
+        e.preventDefault(); setMsg('contactsMsg', 'Guardando contactos...');
         const payload = {
           whatsapp_number: normalizePhone(document.getElementById('cWhatsapp').value) || null,
           instagram_url: normalizeSocialUrl(document.getElementById('cInstagram').value, 'instagram') || null,
@@ -1062,8 +887,7 @@
           updated_at: new Date().toISOString()
         };
         const { error } = await sb.from('store_config').update(payload).eq('id', 1);
-        if (error) return setMsg('contactsMsg', 'Error al guardar contactos: ' + error.message, true);
-
+        if (error) return setMsg('contactsMsg', 'Error: ' + error.message, true);
         contactsCache = {
           whatsapp_number: payload.whatsapp_number || '',
           instagram_url: payload.instagram_url || '',
@@ -1074,25 +898,20 @@
         document.getElementById('cInstagram').value = contactsCache.instagram_url;
         document.getElementById('cFacebook').value = contactsCache.facebook_url;
         document.getElementById('cTiktok').value = contactsCache.tiktok_url;
-        setMsg('contactsMsg', 'Contactos guardados y sincronizados con el catálogo.');
+        setMsg('contactsMsg', 'Contactos guardados.');
       });
 
       on(document.getElementById('btnCancelFaqEdit'), 'click', resetFaqForm);
       on(document.getElementById('faqForm'), 'submit', async (e) => {
-        e.preventDefault();
-        setMsg('faqMsg', editingFaqId ? 'Actualizando pregunta...' : 'Guardando pregunta...');
+        e.preventDefault(); setMsg('faqMsg', editingFaqId ? 'Actualizando...' : 'Guardando...');
         const payload = {
           question: document.getElementById('fQuestion').value.trim(),
           answer: document.getElementById('fAnswer').value.trim(),
           sort_order: Number(document.getElementById('fOrder').value || 0)
         };
-        const res = editingFaqId
-          ? await sb.from('faqs').update(payload).eq('id', editingFaqId)
-          : await sb.from('faqs').insert({ ...payload, active: true });
+        const res = editingFaqId ? await sb.from('faqs').update(payload).eq('id', editingFaqId) : await sb.from('faqs').insert({ ...payload, active: true });
         if (res.error) return setMsg('faqMsg', res.error.message, true);
-        resetFaqForm();
-        setMsg('faqMsg', 'Pregunta guardada correctamente.');
-        loadFaqs();
+        resetFaqForm(); setMsg('faqMsg', 'Pregunta guardada.'); loadFaqs();
       });
 
       on(document.getElementById('logoFile'), 'change', () => updateLogoPreview(savedLogoUrl));
@@ -1156,9 +975,7 @@
           ? await sb.from('banners').update(payload).eq('id', editingBannerId)
           : await sb.from('banners').insert({ ...payload, active: true });
         if (res.error) return setMsg('bannerMsg', res.error.message, true);
-        resetBannerForm();
-        setMsg('bannerMsg', 'Portada guardada en el carrusel.');
-        loadBanners();
+        resetBannerForm(); setMsg('bannerMsg', 'Portada guardada en el carrusel.'); loadBanners();
       });
 
       on(document.getElementById('pFile'), 'change', () => updatePreview(editingOriginalImage));
@@ -1169,14 +986,10 @@
         editingOriginalImage = '';
         updatePreview('');
       });
-      on(document.getElementById('btnCancelEdit'), 'click', () => {
-        resetProductForm();
-        setMsg('prodMsg', 'Edición cancelada.');
-      });
+      on(document.getElementById('btnCancelEdit'), 'click', () => { resetProductForm(); setMsg('prodMsg', 'Edición cancelada.'); });
 
       on(document.getElementById('loginForm'), 'submit', async (e) => {
-        e.preventDefault();
-        setMsg('loginMsg', '');
+        e.preventDefault(); setMsg('loginMsg', '');
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -1184,16 +997,11 @@
         showAdmin(data.user);
       });
 
-      on(document.getElementById('btnLogout'), 'click', async () => {
-        await sb.auth.signOut();
-        showLogin();
-      });
+      on(document.getElementById('btnLogout'), 'click', async () => { await sb.auth.signOut(); showLogin(); });
 
       on(document.getElementById('btnSaveRate'), 'click', async () => {
         const rate = parseRateInput(document.getElementById('rateInput').value);
-        if (!Number.isFinite(rate) || rate <= 0) {
-          return setMsg('rateMsg', 'Ingresa una tasa válida (ej. 1100).', true);
-        }
+        if (!Number.isFinite(rate) || rate <= 0) return setMsg('rateMsg', 'Ingresa una tasa válida (ej. 1100).', true);
         const { error } = await sb.from('store_config').update({ rate, updated_at: new Date().toISOString() }).eq('id', 1);
         if (error) return setMsg('rateMsg', error.message, true);
         document.getElementById('rateInput').value = String(rate);
@@ -1212,7 +1020,6 @@
         } catch (err) {
           return setMsg('prodMsg', 'Error subiendo imagen: ' + err.message, true);
         }
-
         const cat = document.getElementById('pCat').value;
         const secAvail = isConsoleCat(cat) && document.getElementById('pSecAvailable').checked;
         const rawSec = Number(document.getElementById('pPrice2').value);
@@ -1243,6 +1050,7 @@
           logo_url: savedLogoUrl,
           contacts: contactsCache,
           banners: bannersCache,
+          shelves: shelvesCache,
           faqs: faqsCache,
           products: productsCache
         }, null, 2)], { type: 'application/json' });
