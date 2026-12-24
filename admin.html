@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Play Hub! | Panel de Administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -22,13 +25,17 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-weight: 500;
       background:
         radial-gradient(circle at 90% 0%, rgba(138, 43, 226, 0.14), transparent 36%),
         radial-gradient(circle at 10% 0%, rgba(0, 242, 254, 0.09), transparent 36%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
+    }
+    button, input, select, textarea, a {
+      font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     .hidden { display: none !important; }
 
@@ -46,10 +53,26 @@
       width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       color: #070914; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo-text {
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      font-weight: 900; font-size: 1.08rem; letter-spacing: 0.08em;
+      text-transform: uppercase; line-height: 1;
+      color: #16289e;
+      -webkit-text-stroke: 2.2px #ffffff;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 2px 5px rgba(4, 8, 36, 0.6));
+    }
+    .brand-logo-text span {
+      color: #0b47d6;
+      font-weight: 900;
+      -webkit-text-stroke: 2.2px #ffffff;
+      paint-order: stroke fill;
     }
     h1 { font-size: 1.35rem; font-weight: 800; }
     h1 span { color: var(--cyan); }
-    h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* App Layout */
     .app-shell {
@@ -61,11 +84,11 @@
       position: sticky; top: 0; height: 100vh;
     }
     .side-brand { padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-    .side-brand small { color: var(--muted); display: block; font-size: .76rem; margin-top: 4px; word-break: break-all; }
+    .side-brand small { color: var(--muted); display: block; font-size: .74rem; margin-top: 6px; word-break: break-all; font-weight: 500; }
     .nav-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       background: transparent; border: 1px solid transparent; color: var(--muted);
-      padding: 10px 12px; border-radius: 11px; font-size: .9rem; font-weight: 600;
+      padding: 10px 12px; border-radius: 11px; font-size: .88rem; font-weight: 700;
       cursor: pointer; text-align: left; transition: background .15s, color .15s, border-color .15s;
     }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
@@ -75,7 +98,7 @@
       color: var(--cyan);
     }
     .nav-count {
-      font-size: .72rem; background: #141b36; color: var(--text);
+      font-size: .72rem; font-weight: 800; background: #141b36; color: var(--text);
       padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border);
     }
     .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
@@ -89,13 +112,13 @@
 
     /* KPIs */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 12px; margin-bottom: 18px;
     }
     .kpi {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
     }
-    .kpi-label { font-size: .73rem; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+    .kpi-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
     .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text); }
     .kpi-val.cyan { color: var(--cyan); }
 
@@ -104,22 +127,23 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; margin-bottom: 18px;
     }
-    label { display: block; font-size: .82rem; color: var(--muted); margin: 10px 0 5px; font-weight: 600; }
+    label { display: block; font-size: .8rem; color: var(--muted); margin: 10px 0 5px; font-weight: 700; }
     input, select, textarea {
       width: 100%; background: #090d1d; border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: .92rem;
+      color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: .9rem; font-weight: 500;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
     input:disabled { opacity: .45; cursor: not-allowed; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .span-2 { grid-column: span 2; }
 
     .stock-toggle-box {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       background: #090d1d; border: 1px solid var(--border); border-radius: 10px;
       padding: 9px 12px; margin-top: 6px;
     }
-    .stock-toggle-box span { font-size: .84rem; color: var(--text); font-weight: 600; }
-    .stock-toggle-box small { display: block; font-size: .74rem; color: var(--muted); font-weight: 400; }
+    .stock-toggle-box span { font-size: .82rem; color: var(--text); font-weight: 700; }
+    .stock-toggle-box small { display: block; font-size: .72rem; color: var(--muted); font-weight: 500; }
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -143,23 +167,23 @@
     .preview-frame {
       width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
       background: #141a35; display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: .8rem; text-align: center;
+      color: var(--muted); font-size: .78rem; font-weight: 500; text-align: center;
     }
     .preview-frame.logo-frame { width: 88px; height: 88px; aspect-ratio: 1 / 1; margin: 0 auto; }
     .preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: .9rem;
+      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: .88rem;
       cursor: pointer; background: linear-gradient(135deg, var(--cyan), var(--violet)); color: #070914;
       margin-top: 12px;
     }
-    .btn-sec { background: #161d3a; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 11px; font-size: .79rem; margin-top: 0; }
-    .btn-danger { background: rgba(255, 77, 109, 0.16); color: #ff859b; border: 1px solid rgba(255, 77, 109, 0.45); }
+    .btn-sec { background: #161d3a; color: var(--text); border: 1px solid var(--border); font-weight: 700; }
+    .btn-sm { padding: 6px 11px; font-size: .78rem; margin-top: 0; }
+    .btn-danger { background: rgba(255, 77, 109, 0.16); color: #ff859b; border: 1px solid rgba(255, 77, 109, 0.45); font-weight: 700; }
     .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-    .msg { font-size: .86rem; margin-top: 10px; color: var(--cyan); min-height: 18px; }
+    .msg { font-size: .84rem; font-weight: 700; margin-top: 10px; color: var(--cyan); min-height: 18px; }
     .msg.err { color: var(--danger); }
 
     /* Toolbar & Items */
@@ -177,9 +201,10 @@
       width: 76px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px;
       background: #141a35; border: 1px solid var(--border); flex-shrink: 0;
     }
-    .item-info small { color: var(--muted); display: block; margin-top: 2px; }
+    .item-info strong { font-weight: 800; }
+    .item-info small { color: var(--muted); display: block; margin-top: 3px; white-space: pre-line; font-weight: 500; }
     .pill {
-      display: inline-block; font-size: .72rem; font-weight: 700;
+      display: inline-block; font-size: .7rem; font-weight: 800;
       padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle;
     }
     .pill-cyan { background: rgba(0, 242, 254, 0.16); color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.4); }
@@ -199,6 +224,7 @@
       .side-footer { width: 100%; flex-direction: row; border-top: none; padding-top: 4px; }
       .main-area { padding: 16px 14px 40px; }
       .media-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
     }
   </style>
 </head>
@@ -209,9 +235,9 @@
     <div class="login-box">
       <div class="brand-row">
         <div class="brand-badge">PH</div>
-        <h1>Play <span>Hub!</span> Admin</h1>
+        <div class="brand-logo-text">PLAY <span>HUB!</span></div>
       </div>
-      <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px;">Inicia sesión con tu correo autorizado para gestionar el catálogo.</p>
+      <p style="color:var(--muted);font-size:.86rem;margin-bottom:14px;">Inicia sesión con tu correo autorizado para gestionar el catálogo.</p>
       <form id="loginForm">
         <label for="email">Correo</label>
         <input id="email" type="email" required placeholder="tu@correo.com" />
@@ -229,7 +255,7 @@
       <div class="side-brand">
         <div class="brand-row" style="margin-bottom:0;">
           <div class="brand-badge">PH</div>
-          <h1>Play <span>Hub!</span></h1>
+          <div class="brand-logo-text">PLAY <span>HUB!</span></div>
         </div>
         <small id="userEmail"></small>
       </div>
@@ -243,6 +269,10 @@
       </button>
       <button class="nav-btn" data-tab="contacts" type="button">
         <span>Contactos</span>
+      </button>
+      <button class="nav-btn" data-tab="faqs" type="button">
+        <span>Preguntas</span>
+        <span class="nav-count" id="navFaqCount">0</span>
       </button>
       <button class="nav-btn" data-tab="settings" type="button">
         <span>Tasa y Logo</span>
@@ -282,6 +312,10 @@
         <div class="kpi">
           <div class="kpi-label">Portadas activas</div>
           <div class="kpi-val" id="kpiBanners">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Preguntas FAQ</div>
+          <div class="kpi-val" id="kpiFaqs">0</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Tasa USD / Bs.</div>
@@ -428,7 +462,7 @@
       <section id="tab-contacts" class="hidden">
         <div class="card">
           <h2>Canales de contacto y redes sociales</h2>
-          <p style="color:var(--muted);font-size:.88rem;margin-bottom:12px;">
+          <p style="color:var(--muted);font-size:.86rem;margin-bottom:12px;">
             Actualiza aquí el WhatsApp y las redes de Play Hub!. Los botones de pedido y el botón flotante del catálogo usarán estos datos sin editar código.
           </p>
           <form id="contactsForm">
@@ -457,6 +491,36 @@
             </div>
           </form>
           <div id="contactsMsg" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- TAB: PREGUNTAS FRECUENTES -->
+      <section id="tab-faqs" class="hidden">
+        <div class="card" id="faqCard">
+          <h2 id="faqFormTitle">Agregar pregunta frecuente</h2>
+          <p style="color:var(--muted);font-size:.84rem;margin-bottom:10px;">
+            Se muestran al final del catálogo en un acordeón plegable (en móvil abren una a la vez para no ocupar espacio).
+          </p>
+          <form id="faqForm">
+            <div class="row">
+              <div class="span-2">
+                <label for="fQuestion">Pregunta</label>
+                <input id="fQuestion" required placeholder="Ej: ¿Cuál es la diferencia entre Cuenta Principal y Secundaria?" />
+              </div>
+              <div>
+                <label for="fOrder">Orden (0, 1, 2...)</label>
+                <input id="fOrder" type="number" value="0" />
+              </div>
+            </div>
+            <label for="fAnswer">Respuesta / Explicación</label>
+            <textarea id="fAnswer" rows="4" required placeholder="Escribe aquí la explicación clara para el cliente..."></textarea>
+            <div class="form-actions">
+              <button id="btnSubmitFaq" class="btn" type="submit">Guardar pregunta</button>
+              <button id="btnCancelFaqEdit" class="btn btn-sec hidden" type="button">Cancelar edición</button>
+            </div>
+          </form>
+          <div id="faqMsg" class="msg"></div>
+          <div id="faqList" style="margin-top:14px;"></div>
         </div>
       </section>
 
@@ -504,6 +568,7 @@
 
     let productsCache = [];
     let bannersCache = [];
+    let faqsCache = [];
     let savedLogoUrl = '';
     let contactsCache = {
       whatsapp_number: '',
@@ -518,6 +583,7 @@
     let editingOriginalImage = '';
     let editingBannerId = null;
     let editingBannerOriginalImage = '';
+    let editingFaqId = null;
 
     function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
     function setMsg(id, text, isErr = false) {
@@ -571,12 +637,14 @@
         products: 'Gestión de <span>Productos</span>',
         banners: 'Portadas y <span>Carrusel</span>',
         contacts: 'Canales de <span>Contacto</span>',
+        faqs: 'Preguntas <span>Frecuentes</span>',
         settings: 'Tasa y <span>Marca</span>'
       };
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('tab-products').classList.toggle('hidden', tab !== 'products');
       document.getElementById('tab-banners').classList.toggle('hidden', tab !== 'banners');
       document.getElementById('tab-contacts').classList.toggle('hidden', tab !== 'contacts');
+      document.getElementById('tab-faqs').classList.toggle('hidden', tab !== 'faqs');
       document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
       document.getElementById('pageHeading').innerHTML = headings[tab] || headings.products;
     }
@@ -592,9 +660,11 @@
       document.getElementById('kpiActive').textContent = active;
       document.getElementById('kpiSec').textContent = withSec;
       document.getElementById('kpiBanners').textContent = activeBanners;
+      document.getElementById('kpiFaqs').textContent = faqsCache.length;
       document.getElementById('kpiRate').textContent = rateVal;
       document.getElementById('navProdCount').textContent = total;
       document.getElementById('navBannerCount').textContent = bannersCache.length;
+      document.getElementById('navFaqCount').textContent = faqsCache.length;
     }
 
     function parseRateInput(raw) {
@@ -682,8 +752,18 @@
       document.getElementById('bCtaUrl').value = '#catalogo';
       document.getElementById('bannerFormTitle').innerHTML = 'Portadas / Carrusel del catálogo';
       document.getElementById('btnSubmitBanner').textContent = 'Guardar portada';
+      document.getElementById('btnCancelBannerEdit').classList.remove('hidden');
       document.getElementById('btnCancelBannerEdit').classList.add('hidden');
       updateBannerPreview('');
+    }
+
+    function resetFaqForm() {
+      editingFaqId = null;
+      document.getElementById('faqForm').reset();
+      document.getElementById('fOrder').value = String(faqsCache.length);
+      document.getElementById('faqFormTitle').innerHTML = 'Agregar pregunta frecuente';
+      document.getElementById('btnSubmitFaq').textContent = 'Guardar pregunta';
+      document.getElementById('btnCancelFaqEdit').classList.add('hidden');
     }
 
     async function showAdmin(user) {
@@ -691,7 +771,7 @@
       document.getElementById('adminView').classList.remove('hidden');
       document.getElementById('userEmail').textContent = user.email;
       syncSecondaryStockUI();
-      await Promise.all([loadConfig(), loadBanners(), loadProducts()]);
+      await Promise.all([loadConfig(), loadBanners(), loadProducts(), loadFaqs()]);
       updateKPIs();
     }
 
@@ -821,6 +901,35 @@
       renderProductsList();
     }
 
+    async function loadFaqs() {
+      const { data, error } = await sb.from('faqs').select('*').order('sort_order', { ascending: true });
+      const list = document.getElementById('faqList');
+      if (error) {
+        list.innerHTML = '<p style="color:var(--muted);">Ejecuta el SQL de la tabla <code>faqs</code> en Supabase para activar esta sección.</p>';
+        return;
+      }
+      faqsCache = data || [];
+      updateKPIs();
+      if (!faqsCache.length) {
+        list.innerHTML = '<p style="color:var(--muted);margin-top:8px;">Sin preguntas registradas aún.</p>';
+        return;
+      }
+      list.innerHTML = faqsCache.map(f => `
+        <div class="item">
+          <div class="item-info" style="flex:1;min-width:220px;">
+            <strong>${f.question}</strong>
+            <span class="pill ${f.active ? 'pill-cyan' : 'pill-muted'}">${f.active ? 'Visible' : 'Oculta'}</span>
+            <small>Orden ${f.sort_order ?? 0} · ${String(f.answer || '').slice(0, 110)}${String(f.answer || '').length > 110 ? '...' : ''}</small>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-sec btn-sm" onclick="startEditFaq('${f.id}')">Editar</button>
+            <button class="btn btn-sec btn-sm" onclick="toggleFaq('${f.id}', ${!f.active})">${f.active ? 'Ocultar' : 'Mostrar'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteFaq('${f.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     window.startEditBanner = (id) => {
       const b = bannersCache.find(item => String(item.id) === String(id));
       if (!b) return;
@@ -895,6 +1004,34 @@
       loadProducts();
     };
 
+    window.startEditFaq = (id) => {
+      const f = faqsCache.find(item => String(item.id) === String(id));
+      if (!f) return;
+      switchTab('faqs');
+      editingFaqId = f.id;
+      document.getElementById('fQuestion').value = f.question || '';
+      document.getElementById('fAnswer').value = f.answer || '';
+      document.getElementById('fOrder').value = f.sort_order ?? 0;
+      document.getElementById('faqFormTitle').innerHTML = 'Editando pregunta';
+      document.getElementById('btnSubmitFaq').textContent = 'Actualizar pregunta';
+      document.getElementById('btnCancelFaqEdit').classList.remove('hidden');
+      document.getElementById('faqCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.toggleFaq = async (id, nextState) => {
+      const { error } = await sb.from('faqs').update({ active: nextState }).eq('id', id);
+      if (error) return setMsg('faqMsg', error.message, true);
+      loadFaqs();
+    };
+
+    window.deleteFaq = async (id) => {
+      if (!confirm('¿Eliminar esta pregunta frecuente?')) return;
+      const { error } = await sb.from('faqs').delete().eq('id', id);
+      if (error) return setMsg('faqMsg', error.message, true);
+      if (String(editingFaqId) === String(id)) resetFaqForm();
+      loadFaqs();
+    };
+
     document.addEventListener('DOMContentLoaded', async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) showAdmin(session.user);
@@ -938,6 +1075,24 @@
         document.getElementById('cFacebook').value = contactsCache.facebook_url;
         document.getElementById('cTiktok').value = contactsCache.tiktok_url;
         setMsg('contactsMsg', 'Contactos guardados y sincronizados con el catálogo.');
+      });
+
+      on(document.getElementById('btnCancelFaqEdit'), 'click', resetFaqForm);
+      on(document.getElementById('faqForm'), 'submit', async (e) => {
+        e.preventDefault();
+        setMsg('faqMsg', editingFaqId ? 'Actualizando pregunta...' : 'Guardando pregunta...');
+        const payload = {
+          question: document.getElementById('fQuestion').value.trim(),
+          answer: document.getElementById('fAnswer').value.trim(),
+          sort_order: Number(document.getElementById('fOrder').value || 0)
+        };
+        const res = editingFaqId
+          ? await sb.from('faqs').update(payload).eq('id', editingFaqId)
+          : await sb.from('faqs').insert({ ...payload, active: true });
+        if (res.error) return setMsg('faqMsg', res.error.message, true);
+        resetFaqForm();
+        setMsg('faqMsg', 'Pregunta guardada correctamente.');
+        loadFaqs();
       });
 
       on(document.getElementById('logoFile'), 'change', () => updateLogoPreview(savedLogoUrl));
@@ -1088,6 +1243,7 @@
           logo_url: savedLogoUrl,
           contacts: contactsCache,
           banners: bannersCache,
+          faqs: faqsCache,
           products: productsCache
         }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
