@@ -2,8 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Play Hub! | Catálogo Digital</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Play Hub! | Catálogo Digital de Juegos y Streaming</title>
+  <meta name="description" content="Catálogo digital de Play Hub! (@playhub_gamer): cuentas PS4, PS5, Steam y perfiles de streaming con consulta directa por WhatsApp y precios en USD o Bs." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Play Hub! | Catálogo Digital" />
+  <meta property="og:description" content="Cuentas digitales PS4, PS5, Steam y streaming con entrega guiada. Consulta disponibilidad y precios en USD o Bs." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#090f2e" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
@@ -20,8 +27,10 @@
       --wa: #25D366;
       --text: #f3f6ff;
       --muted: #98a2c3;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at top right, rgba(138,43,226,.14), transparent 35%),
@@ -29,7 +38,9 @@
                   var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 90px;
+      padding-bottom: calc(110px + var(--safe-bottom));
+      -webkit-tap-highlight-color: rgba(0, 242, 254, 0.16);
+      overflow-x: hidden;
     }
     header {
       position: sticky; top: 0; z-index: 50;
@@ -74,15 +85,15 @@
     }
     .search-wrap { position: relative; flex: 1; min-width: 160px; }
     .search-box {
-      width: 100%;
+      width: 100%; min-height: 42px;
       background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 10px; padding: 9px 34px 9px 12px; color: var(--text); font-size: .92rem;
+      border-radius: 10px; padding: 9px 38px 9px 12px; color: var(--text); font-size: .94rem;
     }
     .search-box:focus { outline: none; border-color: var(--cyan); }
     .search-clear {
-      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-      background: transparent; border: none; color: var(--muted); font-size: 1rem;
-      cursor: pointer; display: none; line-height: 1; padding: 2px 4px;
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--muted); font-size: 1.15rem;
+      cursor: pointer; display: none; line-height: 1; padding: 6px 8px;
     }
     .search-clear.visible { display: block; }
     .search-clear:hover { color: var(--text); }
@@ -100,7 +111,7 @@
       border-bottom: 1px solid var(--card-border);
     }
     .search-item {
-      display: flex; align-items: center; gap: 11px; padding: 9px 12px;
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px;
       text-decoration: none; color: var(--text); border-bottom: 1px solid rgba(30, 39, 73, 0.65);
       cursor: pointer; background: transparent; width: 100%; text-align: left; border-left: none; border-right: none; border-top: none;
     }
@@ -122,8 +133,8 @@
     }
     .search-wa-btn {
       display: inline-flex; align-items: center; gap: 6px;
-      background: var(--wa); color: #052211; font-weight: 800; font-size: .8rem;
-      text-decoration: none; padding: 7px 12px; border-radius: 8px;
+      background: var(--wa); color: #052211; font-weight: 800; font-size: .82rem;
+      text-decoration: none; padding: 9px 14px; border-radius: 8px;
     }
 
     .currency-toggle {
@@ -132,7 +143,7 @@
     }
     .currency-btn {
       background: transparent; border: none; color: var(--muted);
-      padding: 8px 12px; font-weight: 700; font-size: .85rem; cursor: pointer;
+      padding: 9px 13px; min-height: 40px; font-weight: 700; font-size: .85rem; cursor: pointer;
     }
     .currency-btn.active {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
@@ -189,7 +200,7 @@
       text-shadow: 0 1px 10px rgba(0, 0, 0, 0.98);
     }
     .hero-cta {
-      display: inline-block; padding: 10px 18px; border-radius: 10px;
+      display: inline-flex; align-items: center; min-height: 40px; padding: 10px 18px; border-radius: 10px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       color: #070914; font-weight: 800; text-decoration: none; font-size: .9rem;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
@@ -220,7 +231,7 @@
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; scroll-margin-top: 120px; }
     .filter-btn {
       background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
-      padding: 8px 15px; border-radius: 999px; font-size: .88rem; font-weight: 600; cursor: pointer;
+      padding: 9px 16px; min-height: 38px; border-radius: 999px; font-size: .88rem; font-weight: 600; cursor: pointer;
     }
     .filter-btn.offer-tab {
       border-color: rgba(255, 159, 28, 0.55);
@@ -257,7 +268,7 @@
     .offer-banner-strip.visible { display: flex; }
     .offer-reset-btn {
       background: transparent; border: 1px solid rgba(255, 159, 28, 0.6);
-      color: #ffd188; padding: 5px 11px; border-radius: 8px; font-size: .8rem; font-weight: 700; cursor: pointer;
+      color: #ffd188; padding: 6px 12px; border-radius: 8px; font-size: .8rem; font-weight: 700; cursor: pointer;
     }
     .offer-banner-strip.steam-mode .offer-reset-btn {
       border-color: rgba(0, 242, 254, 0.6);
@@ -330,7 +341,7 @@
     }
     .edition-btn {
       background: transparent; border: none; color: var(--muted);
-      padding: 7px 8px; border-radius: 8px; font-size: .8rem; font-weight: 700; cursor: pointer;
+      padding: 8px 8px; min-height: 36px; border-radius: 8px; font-size: .8rem; font-weight: 700; cursor: pointer;
     }
     .edition-btn.active {
       background: rgba(0, 242, 254, 0.16);
@@ -351,36 +362,163 @@
 
     .actions { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
     .btn-wa {
-      flex: 1; min-width: 145px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      background: var(--wa); color: #052211; font-weight: 800; font-size: .88rem;
+      flex: 1; min-width: 145px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070914; font-weight: 800; font-size: .88rem;
       text-decoration: none; border-radius: 10px; padding: 10px 12px;
+      box-shadow: 0 4px 16px rgba(0, 242, 254, 0.22);
+      transition: transform .15s ease, filter .15s ease;
     }
+    .btn-wa:hover { filter: brightness(1.07); transform: translateY(-1px); }
     .btn-wa.is-out {
       background: #1a2142; color: #ffd188; border: 1px solid rgba(255, 159, 28, 0.45);
+      box-shadow: none;
     }
     .btn-social {
-      min-width: 38px; padding: 0 9px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+      min-width: 42px; padding: 0 10px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
       background: #1a2142; border: 1px solid var(--card-border); color: var(--text);
       border-radius: 10px; text-decoration: none; font-size: .78rem; font-weight: 800;
     }
     .btn-social:hover { border-color: var(--cyan); color: var(--cyan); }
     .empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); }
 
-    .site-footer {
-      max-width: 1200px; margin: 28px auto 0; padding: 16px 18px;
-      border-top: 1px solid var(--card-border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      color: var(--muted); font-size: .86rem;
+    /* Preguntas Frecuentes (FAQ) */
+    .faq-section {
+      max-width: 1200px;
+      margin: 28px auto 0;
+      padding: 0 18px;
     }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .faq-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .faq-title span { color: var(--cyan); }
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color .2s ease;
+    }
+    .faq-item[open] { border-color: rgba(0, 242, 254, 0.45); }
+    .faq-question {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: .94rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 52px;
+    }
+    .faq-question::-webkit-details-marker { display: none; }
+    .faq-question::after {
+      content: '+';
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .faq-item[open] .faq-question::after {
+      content: '−';
+      color: var(--offer);
+    }
+    .faq-answer {
+      padding: 12px 16px 15px;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.55;
+      border-top: 1px solid rgba(30, 39, 73, 0.55);
+      white-space: pre-line;
+    }
+
+    /* Footer & Legal */
+    .site-footer {
+      max-width: 1200px; margin: 32px auto 0; padding: 20px 18px 26px;
+      border-top: 1px solid var(--card-border);
+      display: flex; flex-direction: column; gap: 14px;
+      color: var(--muted); font-size: .84rem;
+    }
+    .footer-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .footer-links, .legal-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .footer-links a {
       color: var(--text); text-decoration: none; background: var(--card);
-      border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 999px; font-weight: 600;
+      border: 1px solid var(--card-border); padding: 7px 13px; border-radius: 999px; font-weight: 600;
     }
     .footer-links a:hover { border-color: var(--cyan); color: var(--cyan); }
+    .legal-btn {
+      background: transparent; border: 1px solid var(--card-border); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; cursor: pointer;
+    }
+    .legal-btn:hover { color: var(--text); border-color: var(--cyan); }
+    .disclaimer-note {
+      font-size: .78rem; line-height: 1.5; color: #7e89ad; max-width: 980px;
+    }
+
+    /* Legal Modal */
+    .legal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(3, 5, 14, 0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .legal-backdrop.open { display: flex; }
+    .legal-modal {
+      width: 100%; max-width: 640px; max-height: 82vh;
+      background: var(--card); border: 1px solid rgba(0, 242, 254, 0.35);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .legal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--card-border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .legal-header h2 { font-size: 1.08rem; color: var(--text); }
+    .legal-close {
+      background: #161d3a; border: 1px solid var(--card-border); color: var(--text);
+      width: 34px; height: 34px; border-radius: 9px; font-size: 1.1rem; cursor: pointer;
+    }
+    .legal-body {
+      padding: 18px 20px; overflow-y: auto; color: var(--muted);
+      font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; gap: 12px;
+    }
+    .legal-body strong { color: var(--text); }
+
+    /* Subtle Cookie / Essential Notice */
+    .cookie-banner {
+      position: fixed; left: 18px; bottom: calc(18px + var(--safe-bottom)); z-index: 70;
+      max-width: 410px; background: rgba(12, 17, 36, 0.96);
+      border: 1px solid rgba(0, 242, 254, 0.35); border-radius: 14px;
+      padding: 12px 14px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      display: none; flex-direction: column; gap: 10px;
+    }
+    .cookie-banner.open { display: flex; }
+    .cookie-banner p { font-size: .8rem; color: var(--muted); line-height: 1.45; }
+    .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cookie-accept {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070914; border: none; border-radius: 8px; padding: 7px 14px;
+      font-size: .8rem; font-weight: 800; cursor: pointer;
+    }
+    .cookie-link {
+      background: transparent; border: none; color: var(--cyan);
+      font-size: .8rem; font-weight: 600; cursor: pointer; text-decoration: underline;
+    }
 
     .wa-float {
-      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      position: fixed; right: 20px; bottom: calc(20px + var(--safe-bottom)); z-index: 60;
       display: inline-flex; align-items: center; gap: 9px;
       background: var(--wa); color: #052211; font-weight: 800; font-size: .92rem;
       text-decoration: none; padding: 12px 18px; border-radius: 999px;
@@ -411,7 +549,7 @@
       .hero h1 { font-size: 1.15rem; margin-bottom: 4px; }
       .hero p { font-size: .8rem; margin-bottom: 8px; -webkit-line-clamp: 2; }
       .hero-cta { padding: 7px 12px; font-size: .8rem; }
-      .hero-arrow { width: 30px; height: 30px; font-size: 1.05rem; }
+      .hero-arrow { width: 32px; height: 32px; font-size: 1.05rem; }
       .hero-arrow.prev { left: 8px; }
       .hero-arrow.next { right: 8px; }
 
@@ -424,14 +562,24 @@
         scrollbar-width: none; padding-bottom: 4px; margin-bottom: 12px;
       }
       .filters::-webkit-scrollbar { display: none; }
-      .filter-btn { flex: 0 0 auto; padding: 7px 13px; font-size: .82rem; }
+      .filter-btn { flex: 0 0 auto; padding: 8px 14px; font-size: .83rem; }
 
       .grid { grid-template-columns: 1fr; gap: 14px; }
       .card-body { padding: 13px; gap: 8px; }
       .btn-wa { padding: 11px 12px; font-size: .9rem; }
 
+      .faq-section { padding: 0 14px; margin-top: 22px; }
+      .faq-title { font-size: 1.08rem; }
+      .faq-question { font-size: .9rem; padding: 13px 14px; min-height: 52px; }
+      .faq-answer { font-size: .86rem; padding: 11px 14px 14px; }
+
+      .site-footer { padding: 18px 14px 24px; }
+      .cookie-banner {
+        left: 12px; right: 74px; max-width: none;
+        bottom: calc(14px + var(--safe-bottom)); padding: 10px 12px;
+      }
       .wa-float span { display: none; }
-      .wa-float { padding: 14px; border-radius: 50%; right: 14px; bottom: 14px; }
+      .wa-float { padding: 14px; border-radius: 50%; right: 14px; bottom: calc(14px + var(--safe-bottom)); }
     }
   </style>
 </head>
@@ -513,10 +661,45 @@
     <section id="catalogo" class="grid"></section>
   </main>
 
+  <section class="faq-section" id="faq" aria-label="Preguntas frecuentes">
+    <h2 class="faq-title">Preguntas <span>Frecuentes</span></h2>
+    <div id="faqList" class="faq-list"></div>
+  </section>
+
   <footer class="site-footer">
-    <span>Play Hub! · Catálogo digital</span>
-    <div id="footerSocials" class="footer-links"></div>
+    <div class="footer-top">
+      <span>Play Hub! · Catálogo digital</span>
+      <div id="footerSocials" class="footer-links"></div>
+    </div>
+    <div class="legal-links">
+      <button type="button" class="legal-btn" data-legal="terms">Términos y Condiciones</button>
+      <button type="button" class="legal-btn" data-legal="privacy">Política de Privacidad</button>
+      <button type="button" class="legal-btn" data-legal="disclaimer">Aviso Legal y Marcas</button>
+    </div>
+    <p class="disclaimer-note">
+      Play Hub! es una tienda digital independiente. No está afiliada, patrocinada ni respaldada por Sony Interactive Entertainment, Valve (Steam), Netflix ni los titulares de derechos de los títulos mostrados.
+    </p>
   </footer>
+
+  <!-- Modal Legal -->
+  <div id="legalBackdrop" class="legal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="legal-modal">
+      <div class="legal-header">
+        <h2 id="legalTitle">Información Legal</h2>
+        <button id="legalClose" class="legal-close" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div id="legalBody" class="legal-body"></div>
+    </div>
+  </div>
+
+  <!-- Aviso esencial de almacenamiento local -->
+  <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Aviso de privacidad">
+    <p>Este catálogo usa almacenamiento local esencial (preferencia de moneda y vista) y servicios de terceros para mostrar precios y enlaces de contacto.</p>
+    <div class="cookie-actions">
+      <button id="cookieAccept" class="cookie-accept" type="button">Entendido</button>
+      <button type="button" class="cookie-link" data-legal="privacy">Ver privacidad</button>
+    </div>
+  </div>
 
   <a id="waFloat" class="wa-float" href="#" target="_blank" rel="noopener noreferrer">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -529,12 +712,50 @@
     const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
 
+    const LEGAL_DOCS = {
+      terms: {
+        title: 'Términos y Condiciones',
+        html: `
+          <p><strong>1. Naturaleza del catálogo:</strong> Play Hub! exhibe disponibilidad orientativa y precios referenciales en USD y Bs. (según la tasa configurada en el panel).</p>
+          <p><strong>2. Modalidades de entrega:</strong> en títulos de consola, los términos de uso de <em>Cuenta Principal</em> o <em>Secundaria</em> se explican antes de confirmar el pedido por WhatsApp.</p>
+          <p><strong>3. Uso correcto y garantías:</strong> está prohibido alterar correos, contraseñas o datos de seguridad en cuentas compartidas o perfiles asignados. La cobertura de soporte aplica según las condiciones acordadas al momento de la entrega.</p>
+          <p><strong>4. Reembolsos:</strong> por tratarse de bienes digitales de acceso inmediato, los cambios o reembolsos dependen de verificación previa de incidencia.</p>
+        `
+      },
+      privacy: {
+        title: 'Política de Privacidad',
+        html: `
+          <p><strong>1. Datos en la web:</strong> este catálogo no solicita contraseñas ni procesa pagos directamente dentro de <code>index.html</code>.</p>
+          <p><strong>2. Almacenamiento local:</strong> guardamos en tu navegador ajustes básicos (como la aceptación de este aviso) para mejorar tu experiencia.</p>
+          <p><strong>3. Terceros:</strong> el sitio consulta catálogo y contactos en Supabase, carga fuentes de Google Fonts y te redirige a WhatsApp, Instagram, Facebook o TikTok si decides contactar, bajo las políticas de cada plataforma.</p>
+        `
+      },
+      disclaimer: {
+        title: 'Aviso Legal y Marcas Registradas',
+        html: `
+          <p>Play Hub! opera de forma independiente y <strong>no mantiene relación oficial, licencia ni patrocinio</strong> con Sony Interactive Entertainment, PlayStation Network, Valve/Steam, Netflix ni los estudios creadores de los juegos listados.</p>
+          <p>Todos los nombres comerciales, logotipos y marcas pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos de compatibilidad.</p>
+        `
+      }
+    };
+
     const FALLBACK_CONTACTS = {
       whatsapp: '',
       instagram: 'https://instagram.com/playhub_gamer',
       facebook: '',
       tiktok: ''
     };
+
+    const FALLBACK_FAQS = [
+      {
+        question: '¿Cuál es la diferencia entre Cuenta Principal y Secundaria?',
+        answer: 'Cuenta Principal: descargas el juego desde la cuenta asignada y juegas desde tu propio perfil personal (conservas trofeos y partidas).\nCuenta Secundaria: es más económica, pero juegas siempre desde el usuario asignado y con conexión a internet.'
+      },
+      {
+        question: '¿Cómo hago un pedido?',
+        answer: 'Pulsa "Pedir ahora" en el juego o servicio que te interese para confirmar disponibilidad y recibir los pasos de pago y entrega.'
+      }
+    ];
 
     const FALLBACK_BANNERS = [
       {
@@ -635,6 +856,7 @@
     let contactConfig = { ...FALLBACK_CONTACTS };
     let allProducts = FALLBACK_PRODUCTS.slice();
     let allBanners = FALLBACK_BANNERS.slice();
+    let allFaqs = FALLBACK_FAQS.slice();
     let bannerIndex = 0;
     let carouselTimer = null;
     let bannerTransitionToken = 0;
@@ -645,6 +867,14 @@
 
     function escapeCssAttr(val) {
       return String(val || '').replace(/["\\]/g, '\\$&');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function normalizeText(str) {
@@ -669,6 +899,49 @@
       if (platform === 'tiktok') return `https://tiktok.com/@${cleanHandle}`;
       if (platform === 'facebook') return `https://facebook.com/${cleanHandle}`;
       return `https://${val}`;
+    }
+
+    function openLegalModal(key) {
+      const doc = LEGAL_DOCS[key] || LEGAL_DOCS.terms;
+      document.getElementById('legalTitle').textContent = doc.title;
+      document.getElementById('legalBody').innerHTML = doc.html;
+      document.getElementById('legalBackdrop').classList.add('open');
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legalBackdrop').classList.remove('open');
+    }
+
+    function initCookieBanner() {
+      const banner = document.getElementById('cookieBanner');
+      if (!banner) return;
+      try {
+        if (localStorage.getItem('playhub_notice_ok') === '1') return;
+      } catch (_) {}
+      banner.classList.add('open');
+    }
+
+    function renderFaqs() {
+      const container = document.getElementById('faqList');
+      if (!container) return;
+      const list = allFaqs.length ? allFaqs : FALLBACK_FAQS;
+      container.innerHTML = list.map(f => `
+        <details class="faq-item">
+          <summary class="faq-question">${escapeHtml(f.question)}</summary>
+          <div class="faq-answer">${escapeHtml(f.answer)}</div>
+        </details>
+      `).join('');
+
+      const items = container.querySelectorAll('.faq-item');
+      items.forEach(item => {
+        item.addEventListener('toggle', () => {
+          if (item.open) {
+            items.forEach(other => {
+              if (other !== item) other.open = false;
+            });
+          }
+        });
+      });
     }
 
     function isConsoleCategory(product) {
@@ -1069,7 +1342,7 @@
         const priceDisplay = active.inStock
           ? `${oldPriceHtml}${formatPrice(active.amount)}`
           : `<span class="price-out">Sin stock</span>`;
-        const waLabel = active.inStock ? 'Pedir por WhatsApp' : 'Consultar disponibilidad';
+        const waLabel = active.inStock ? 'Pedir ahora' : 'Consultar disponibilidad';
 
         const imgHtml = p.image_url
           ? `<img class="card-img" src="${p.image_url}" alt="${p.name}" loading="lazy" />`
@@ -1124,6 +1397,7 @@
 
     async function loadData() {
       applyContactUI();
+      renderFaqs();
       renderBanner(false);
       renderProducts();
       startAutoCarousel();
@@ -1142,9 +1416,10 @@
           cfgRes = await sb.from('store_config').select('rate, logo_url').eq('id', 1).maybeSingle();
         }
 
-        const [banRes, prodRes] = await Promise.all([
+        const [banRes, prodRes, faqRes] = await Promise.all([
           sb.from('banners').select('*').eq('active', true).order('sort_order', { ascending: true }),
-          sb.from('products').select('*').eq('active', true).order('created_at', { ascending: false })
+          sb.from('products').select('*').eq('active', true).order('created_at', { ascending: false }),
+          sb.from('faqs').select('*').eq('active', true).order('sort_order', { ascending: true })
         ]);
 
         if (cfgRes && cfgRes.data) {
@@ -1160,17 +1435,35 @@
         }
         if (banRes && Array.isArray(banRes.data) && banRes.data.length) allBanners = banRes.data;
         if (prodRes && Array.isArray(prodRes.data) && prodRes.data.length) allProducts = prodRes.data;
+        if (faqRes && Array.isArray(faqRes.data) && faqRes.data.length) allFaqs = faqRes.data;
       } catch (e) {
         allBanners = FALLBACK_BANNERS.slice();
         allProducts = FALLBACK_PRODUCTS.slice();
+        allFaqs = FALLBACK_FAQS.slice();
       }
 
+      renderFaqs();
       renderBanner(false);
       renderProducts();
       startAutoCarousel();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      initCookieBanner();
+
+      on(document.getElementById('cookieAccept'), 'click', () => {
+        try { localStorage.setItem('playhub_notice_ok', '1'); } catch (_) {}
+        document.getElementById('cookieBanner').classList.remove('open');
+      });
+
+      document.querySelectorAll('[data-legal]').forEach(el => {
+        on(el, 'click', () => openLegalModal(el.dataset.legal));
+      });
+      on(document.getElementById('legalClose'), 'click', closeLegalModal);
+      on(document.getElementById('legalBackdrop'), 'click', (e) => {
+        if (e.target.id === 'legalBackdrop') closeLegalModal();
+      });
+
       const hero = document.getElementById('hero');
       on(hero, 'mouseenter', () => clearInterval(carouselTimer));
       on(hero, 'mouseleave', startAutoCarousel);
@@ -1199,7 +1492,10 @@
         if (wrap && !wrap.contains(e.target)) closeSearchDropdown();
       });
       on(document, 'keydown', (e) => {
-        if (e.key === 'Escape') closeSearchDropdown();
+        if (e.key === 'Escape') {
+          closeSearchDropdown();
+          closeLegalModal();
+        }
       });
 
       on(document.getElementById('btnUSD'), 'click', () => {
