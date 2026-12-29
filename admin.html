@@ -27,6 +27,7 @@
     input:focus,select:focus,textarea:focus { outline:none; border-color:var(--cyan); }
     textarea { min-height:76px; resize:vertical; }
     .btn { border:none; border-radius:10px; padding:10px 15px; font-weight:800; font-size:.85rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; font-family:inherit; }
+    .btn:disabled { opacity:.55; cursor:not-allowed; }
     .btn-primary { background:linear-gradient(135deg,var(--cyan),var(--violet)); color:#070914; }
     .btn-ghost { background:var(--panel2); color:var(--text); border:1px solid var(--border); }
     .btn-ok { background:var(--ok); color:#052211; }
@@ -95,10 +96,10 @@
     <form id="resetRequestForm" class="login-card hidden">
       <div class="brand" style="border:none;padding:0;margin:0;">PLAY <span>HUB!</span> · ADMIN</div>
       <h1>Recuperar contraseña</h1>
-      <p>Ingresa tu correo de administrador. Supabase te enviará un enlace o código de verificación de un solo uso.</p>
+      <p>Ingresa tu correo de administrador. Supabase enviará un código OTP o enlace de un solo uso (1 envío cada 60 s).</p>
       <div><label for="resetEmail">Correo registrado</label><input id="resetEmail" type="email" autocomplete="email" required placeholder="tu@correo.com" /></div>
       <div id="resetReqMsg" class="msg"></div>
-      <button class="btn btn-primary" type="submit">Enviar verificación</button>
+      <button id="btnSendReset" class="btn btn-primary" type="submit">Enviar verificación</button>
       <button id="btnHaveOtp" class="btn btn-ghost" type="button">Ya tengo un código</button>
       <button id="btnBackToLogin1" class="login-link" type="button">← Volver a iniciar sesión</button>
     </form>
@@ -107,7 +108,7 @@
     <form id="resetOtpForm" class="login-card hidden">
       <div class="brand" style="border:none;padding:0;margin:0;">PLAY <span>HUB!</span> · ADMIN</div>
       <h1>Verificar código</h1>
-      <p>Ingresa el código de 6 dígitos que llegó a tu correo para validar tu identidad en el servidor.</p>
+      <p>Ingresa el código de 6 dígitos (o token) que llegó a tu correo para validar tu identidad en el servidor.</p>
       <div><label for="otpEmail">Correo</label><input id="otpEmail" type="email" autocomplete="email" required placeholder="tu@correo.com" /></div>
       <div><label for="otpCode">Código de verificación</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456" /></div>
       <div id="otpMsg" class="msg"></div>
@@ -344,7 +345,10 @@
     const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
     const BUCKET = 'playhub-media';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const ADMIN_REDIRECT_URL = 'https://omarsolano127.github.io/playhub-catalogo/admin.html';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+    });
 
     const state = { products: [], banners: [], shelves: [], faqs: [], config: { id: 1, rate: 1100, logo_url: '', whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' } };
     const $ = (id) => document.getElementById(id);
@@ -356,11 +360,12 @@
       el.textContent = text;
       el.className = 'msg ' + kind;
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.className = 'msg'; }, 5000);
+      el._t = setTimeout(() => { el.className = 'msg'; }, 6000);
     }
     const toast = (text, isErr = false) => showMsg($('globalMsg'), text, isErr);
 
     /* ---------- Vistas de autenticación ---------- */
+    let recoveryMode = false;
     function showAuthCard(cardId) {
       $('appView').classList.add('hidden');
       $('loginView').classList.remove('hidden');
@@ -370,17 +375,15 @@
     }
 
     /* ---------- Paso 2: Cierre por inactividad + sincronización entre pestañas ---------- */
-    const IDLE_MS = 10 * 60 * 1000;      // 10 minutos sin actividad
-    const WARN_BEFORE_MS = 60 * 1000;    // Aviso 1 minuto antes
+    const IDLE_MS = 10 * 60 * 1000;
+    const WARN_BEFORE_MS = 60 * 1000;
     const LAST_KEY = 'playhub_admin_last_active';
     const ch = ('BroadcastChannel' in window) ? new BroadcastChannel('playhub_admin_idle') : null;
     let idleTimer = null;
     let warnTimer = null;
     let sessionActive = false;
 
-    function hideIdleWarning() {
-      $('idleWarning')?.classList.add('hidden');
-    }
+    function hideIdleWarning() { $('idleWarning')?.classList.add('hidden'); }
 
     function armTimers() {
       clearTimeout(idleTimer);
@@ -396,6 +399,7 @@
 
     async function forceLogout(broadcast = true, reason = '') {
       sessionActive = false;
+      recoveryMode = false;
       clearTimeout(idleTimer);
       clearTimeout(warnTimer);
       hideIdleWarning();
@@ -567,6 +571,7 @@
       e.preventDefault();
       const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
       if (error) return showMsg($('loginMsg'), error.message, 'err');
+      recoveryMode = false;
       $('loginView').classList.add('hidden');
       $('appView').classList.remove('hidden');
       await loadAll();
@@ -575,27 +580,68 @@
 
     $('btnLogout').addEventListener('click', () => forceLogout(true, 'Sesión cerrada correctamente.'));
 
-    /* ---------- Paso 3: Recuperación segura de contraseña ---------- */
+    /* ---------- Paso 3: Recuperación segura de contraseña (PKCE + OTP + cooldown) ---------- */
+    const RESET_COOLDOWN_KEY = 'playhub_reset_last_sent';
+    const RESET_COOLDOWN_MS = 60 * 1000;
+    let cooldownInterval = null;
+
+    function updateResetCooldownUI() {
+      const btn = $('btnSendReset');
+      if (!btn) return;
+      const last = Number(localStorage.getItem(RESET_COOLDOWN_KEY) || 0);
+      const rem = Math.ceil((last + RESET_COOLDOWN_MS - Date.now()) / 1000);
+      if (rem > 0) {
+        btn.disabled = true;
+        btn.textContent = `Reenviar en ${rem}s`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Enviar verificación';
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+      }
+    }
+
+    function startResetCooldown() {
+      try { localStorage.setItem(RESET_COOLDOWN_KEY, String(Date.now())); } catch (_) {}
+      updateResetCooldownUI();
+      clearInterval(cooldownInterval);
+      cooldownInterval = setInterval(updateResetCooldownUI, 1000);
+    }
+
     $('btnOpenReset').addEventListener('click', () => {
       $('resetEmail').value = $('email').value.trim();
       showAuthCard('resetRequestForm');
+      updateResetCooldownUI();
     });
     $('btnHaveOtp').addEventListener('click', () => {
       $('otpEmail').value = $('resetEmail').value.trim() || $('email').value.trim();
       showAuthCard('resetOtpForm');
     });
     ['btnBackToLogin1', 'btnBackToLogin2', 'btnBackToLogin3'].forEach((id) => {
-      $(id).addEventListener('click', () => showAuthCard('loginForm'));
+      $(id).addEventListener('click', async () => {
+        if (recoveryMode) await forceLogout(false, '');
+        else showAuthCard('loginForm');
+      });
     });
 
     $('resetRequestForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const last = Number(localStorage.getItem(RESET_COOLDOWN_KEY) || 0);
+      if (last && Date.now() - last < RESET_COOLDOWN_MS) {
+        updateResetCooldownUI();
+        return showMsg($('resetReqMsg'), 'Espera el contador antes de solicitar otro correo.', 'warn');
+      }
       const email = $('resetEmail').value.trim();
-      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const redirectTo = `${window.location.origin}${window.location.pathname}` || ADMIN_REDIRECT_URL;
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
-      if (error) return showMsg($('resetReqMsg'), error.message, 'err');
+      if (error) {
+        const isRate = /rate limit/i.test(error.message);
+        if (isRate) startResetCooldown();
+        return showMsg($('resetReqMsg'), isRate ? 'Límite de correos de Supabase alcanzado. Espera y revisa tu correo/spam.' : error.message, 'err');
+      }
+      startResetCooldown();
       $('otpEmail').value = email;
-      showMsg($('resetReqMsg'), 'Si el correo existe, recibirás un enlace o código de verificación. Revisa tu bandeja y spam.', 'ok');
+      showMsg($('resetReqMsg'), 'Correo enviado. Revisa tu bandeja/spam o usa "Ya tengo un código" si tu plantilla envía OTP.', 'ok');
     });
 
     $('resetOtpForm').addEventListener('submit', async (e) => {
@@ -604,6 +650,7 @@
       const token = $('otpCode').value.trim();
       const { error } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
       if (error) return showMsg($('otpMsg'), error.message, 'err');
+      recoveryMode = true;
       showAuthCard('newPasswordForm');
     });
 
@@ -616,11 +663,16 @@
       const { error } = await sb.auth.updateUser({ password: p1 });
       if (error) return showMsg($('newPassMsg'), error.message, 'err');
       $('newPasswordForm').reset();
+      if (window.history?.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
       await forceLogout(true, 'Contraseña actualizada. Inicia sesión con tu nueva clave.');
     });
 
     sb.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
+        recoveryMode = true;
+        sessionActive = false;
         showAuthCard('newPasswordForm');
       }
     });
@@ -779,8 +831,18 @@
     });
 
     (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const authError = params.get('error_description') || params.get('error');
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
+
+      if (params.get('code') && session) {
+        recoveryMode = true;
+        showAuthCard('newPasswordForm');
+        showMsg($('newPassMsg'), 'Código verificado. Escribe tu nueva contraseña.', 'ok');
+        return;
+      }
+
+      if (session && !recoveryMode) {
         const last = Number(localStorage.getItem(LAST_KEY) || 0);
         if (last && Date.now() - last >= IDLE_MS) {
           await forceLogout(true, 'Tu sesión expiró por inactividad. Inicia sesión de nuevo.');
@@ -790,6 +852,8 @@
         $('appView').classList.remove('hidden');
         await loadAll();
         startIdleWatch();
+      } else if (authError) {
+        showMsg($('loginMsg'), decodeURIComponent(authError.replace(/\+/g, ' ')), 'err');
       }
     })();
   </script>
