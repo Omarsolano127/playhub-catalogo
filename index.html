@@ -11,7 +11,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#090f2e" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://oytrmpcczpmckgtlwkuo.supabase.co; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://oytrmpcczpmckgtlwkuo.supabase.co https://gfosgmufdfabnimyswuc.supabase.co; base-uri 'self'; form-action 'self';" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -720,6 +720,10 @@
     const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
 
+    // Conexión de solo lectura a la tasa pública de Play Hub! Admin
+    const ADMIN_RATE_URL = 'https://gfosgmufdfabnimyswuc.supabase.co';
+    const ADMIN_RATE_KEY = 'sb_publishable_Tkpg8bTspK2espopyz-JFw_hpNchFLz';
+
     const LEGAL_DOCS = {
       terms: {
         title: 'Términos y Condiciones',
@@ -1212,6 +1216,19 @@
         if (prodRes && Array.isArray(prodRes.data) && prodRes.data.length) allProducts = prodRes.data;
         if (faqRes && Array.isArray(faqRes.data) && faqRes.data.length) allFaqs = faqRes.data;
         if (shelfRes && Array.isArray(shelfRes.data) && shelfRes.data.length) allShelves = shelfRes.data;
+
+        // Leer la tasa del día directamente desde Play Hub! Admin (public_settings)
+        try {
+          const adminSb = window.supabase.createClient(ADMIN_RATE_URL, ADMIN_RATE_KEY);
+          const { data: rateRow } = await adminSb
+            .from('public_settings')
+            .select('daily_rate')
+            .eq('id', 'playhub-rate')
+            .maybeSingle();
+          if (rateRow && rateRow.daily_rate != null) {
+            exchangeRate = normalizeRate(rateRow.daily_rate);
+          }
+        } catch (_) {}
       } catch (_) {}
       renderBanner(false); renderShelves(); renderFaqs(); renderProducts(); startAutoCarousel();
     }
