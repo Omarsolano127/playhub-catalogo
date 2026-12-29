@@ -22,6 +22,9 @@
     .login-card p { font-size:.86rem; color:var(--muted); line-height:1.45; }
     .login-link { background:transparent; border:none; color:var(--cyan); font-size:.82rem; font-weight:700; cursor:pointer; text-align:left; padding:2px 0; font-family:inherit; text-decoration:underline; width:fit-content; }
     .login-link:hover { opacity:.85; }
+    .qr-box { background:#ffffff; padding:12px; border-radius:12px; width:210px; height:210px; margin:4px auto; display:flex; align-items:center; justify-content:center; }
+    .qr-box img { width:100%; height:100%; object-fit:contain; }
+    .secret-box { background:var(--panel2); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; font-family:monospace; font-size:.82rem; color:var(--cyan); text-align:center; word-break:break-all; user-select:all; }
     label { display:block; font-size:.76rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.4px; }
     input,select,textarea { width:100%; background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px 12px; font-size:.9rem; font-family:inherit; }
     input:focus,select:focus,textarea:focus { outline:none; border-color:var(--cyan); }
@@ -126,6 +129,33 @@
       <div id="newPassMsg" class="msg"></div>
       <button class="btn btn-ok" type="submit">Guardar nueva contraseña</button>
       <button id="btnBackToLogin3" class="login-link" type="button">← Cancelar y volver</button>
+    </form>
+
+    <!-- PASO 4A: ENROLAR 2FA (PRIMERA VEZ) -->
+    <form id="mfaEnrollForm" class="login-card hidden">
+      <div class="brand" style="border:none;padding:0;margin:0;">PLAY <span>HUB!</span> · 2FA</div>
+      <h1>Activar verificación en 2 pasos</h1>
+      <p>Escanea este código QR con <strong>Google Authenticator</strong> o <strong>Authy</strong> y escribe el código de 6 dígitos para vincular tu teléfono.</p>
+      <div class="qr-box"><img id="mfaQrImg" alt="Código QR 2FA" /></div>
+      <div>
+        <label>Clave manual (si no puedes escanear)</label>
+        <div id="mfaSecretText" class="secret-box">—</div>
+      </div>
+      <div><label for="mfaEnrollCode">Código de 6 dígitos</label><input id="mfaEnrollCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456" /></div>
+      <div id="mfaEnrollMsg" class="msg"></div>
+      <button class="btn btn-ok" type="submit">Activar 2FA y entrar</button>
+      <button id="btnMfaSkipLogout1" class="login-link" type="button">← Cancelar y salir</button>
+    </form>
+
+    <!-- PASO 4B: VERIFICAR 2FA (CADA INICIO DE SESIÓN) -->
+    <form id="mfaVerifyForm" class="login-card hidden">
+      <div class="brand" style="border:none;padding:0;margin:0;">PLAY <span>HUB!</span> · 2FA</div>
+      <h1>Verificación en 2 pasos</h1>
+      <p>Abre tu app de autenticación (Google Authenticator / Authy) e ingresa el código de 6 dígitos.</p>
+      <div><label for="mfaVerifyCode">Código de 6 dígitos</label><input id="mfaVerifyCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="123456" /></div>
+      <div id="mfaVerifyMsg" class="msg"></div>
+      <button class="btn btn-primary" type="submit">Verificar y entrar</button>
+      <button id="btnMfaSkipLogout2" class="login-link" type="button">← Cerrar sesión</button>
     </form>
   </section>
 
@@ -369,10 +399,103 @@
     function showAuthCard(cardId) {
       $('appView').classList.add('hidden');
       $('loginView').classList.remove('hidden');
-      ['loginForm', 'resetRequestForm', 'resetOtpForm', 'newPasswordForm'].forEach((id) => {
+      ['loginForm', 'resetRequestForm', 'resetOtpForm', 'newPasswordForm', 'mfaEnrollForm', 'mfaVerifyForm'].forEach((id) => {
         $(id)?.classList.toggle('hidden', id !== cardId);
       });
     }
+
+    async function enterApp() {
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+      await loadAll();
+      startIdleWatch();
+    }
+
+    /* ---------- Paso 4: MFA / TOTP (2FA) ---------- */
+    let activeMfaFactorId = null;
+
+    async function handleMfaGate() {
+      const { data: aal, error: aalErr } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalErr) {
+        showAuthCard('loginForm');
+        return showMsg($('loginMsg'), 'Error al comprobar 2FA: ' + aalErr.message, 'err');
+      }
+
+      if (aal?.currentLevel === 'aal2') {
+        await enterApp();
+        return;
+      }
+
+      const { data: factors, error: facErr } = await sb.auth.mfa.listFactors();
+      if (facErr) {
+        showAuthCard('loginForm');
+        return showMsg($('loginMsg'), 'Error al listar factores 2FA: ' + facErr.message, 'err');
+      }
+
+      const verifiedTotp = (factors?.totp || []).find((f) => f.status === 'verified');
+      if (verifiedTotp) {
+        activeMfaFactorId = verifiedTotp.id;
+        $('mfaVerifyCode').value = '';
+        showAuthCard('mfaVerifyForm');
+        setTimeout(() => $('mfaVerifyCode')?.focus(), 80);
+        return;
+      }
+
+      // Primera vez: enrolar nuevo factor TOTP (limpia cualquier intento previo sin verificar)
+      const pendingTotp = (factors?.totp || []).filter((f) => f.status !== 'verified');
+      for (const f of pendingTotp) {
+        try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch (_) {}
+      }
+
+      const { data: enrolled, error: enrErr } = await sb.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'Play Hub! Admin'
+      });
+      if (enrErr) {
+        showAuthCard('loginForm');
+        return showMsg($('loginMsg'), 'No se pudo generar el QR 2FA: ' + enrErr.message, 'err');
+      }
+
+      activeMfaFactorId = enrolled.id;
+      const qr = enrolled.totp?.qr_code || '';
+      $('mfaQrImg').src = qr.startsWith('data:') ? qr : `data:image/svg+xml;utf8,${encodeURIComponent(qr)}`;
+      $('mfaSecretText').textContent = enrolled.totp?.secret || '—';
+      $('mfaEnrollCode').value = '';
+      showAuthCard('mfaEnrollForm');
+      setTimeout(() => $('mfaEnrollCode')?.focus(), 80);
+    }
+
+    async function verifyMfaCode(code, msgEl) {
+      if (!activeMfaFactorId) return showMsg(msgEl, 'Factor 2FA no inicializado. Vuelve a iniciar sesión.', 'err');
+      const clean = String(code || '').replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(clean)) return showMsg(msgEl, 'Ingresa un código numérico de 6 dígitos.', 'err');
+
+      const { data: challenge, error: chErr } = await sb.auth.mfa.challenge({ factorId: activeMfaFactorId });
+      if (chErr) return showMsg(msgEl, 'Error al crear desafío 2FA: ' + chErr.message, 'err');
+
+      const { error: verErr } = await sb.auth.mfa.verify({
+        factorId: activeMfaFactorId,
+        challengeId: challenge.id,
+        code: clean
+      });
+      if (verErr) return showMsg(msgEl, 'Código incorrecto o expirado. Intenta con el nuevo código de tu app.', 'err');
+
+      await enterApp();
+    }
+
+    $('mfaEnrollForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await verifyMfaCode($('mfaEnrollCode').value, $('mfaEnrollMsg'));
+    });
+
+    $('mfaVerifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await verifyMfaCode($('mfaVerifyCode').value, $('mfaVerifyMsg'));
+    });
+
+    ['btnMfaSkipLogout1', 'btnMfaSkipLogout2'].forEach((id) => {
+      $(id).addEventListener('click', () => forceLogout(true, 'Sesión cerrada.'));
+    });
 
     /* ---------- Paso 2: Cierre por inactividad + sincronización entre pestañas ---------- */
     const IDLE_MS = 10 * 60 * 1000;
@@ -400,6 +523,7 @@
     async function forceLogout(broadcast = true, reason = '') {
       sessionActive = false;
       recoveryMode = false;
+      activeMfaFactorId = null;
       clearTimeout(idleTimer);
       clearTimeout(warnTimer);
       hideIdleWarning();
@@ -572,15 +696,12 @@
       const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
       if (error) return showMsg($('loginMsg'), error.message, 'err');
       recoveryMode = false;
-      $('loginView').classList.add('hidden');
-      $('appView').classList.remove('hidden');
-      await loadAll();
-      startIdleWatch();
+      await handleMfaGate();
     });
 
     $('btnLogout').addEventListener('click', () => forceLogout(true, 'Sesión cerrada correctamente.'));
 
-    /* ---------- Paso 3: Recuperación segura de contraseña (PKCE + OTP + cooldown) ---------- */
+    /* ---------- Paso 3: Recuperación segura de contraseña (redirectTo fijo + PKCE + OTP + cooldown) ---------- */
     const RESET_COOLDOWN_KEY = 'playhub_reset_last_sent';
     const RESET_COOLDOWN_MS = 60 * 1000;
     let cooldownInterval = null;
@@ -632,8 +753,7 @@
         return showMsg($('resetReqMsg'), 'Espera el contador antes de solicitar otro correo.', 'warn');
       }
       const email = $('resetEmail').value.trim();
-      const redirectTo = `${window.location.origin}${window.location.pathname}` || ADMIN_REDIRECT_URL;
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: ADMIN_REDIRECT_URL });
       if (error) {
         const isRate = /rate limit/i.test(error.message);
         if (isRate) startResetCooldown();
@@ -833,12 +953,30 @@
     (async () => {
       const params = new URLSearchParams(window.location.search);
       const authError = params.get('error_description') || params.get('error');
-      const { data: { session } } = await sb.auth.getSession();
+      const code = params.get('code');
 
-      if (params.get('code') && session) {
+      if (authError) {
+        showAuthCard('loginForm');
+        showMsg($('loginMsg'), decodeURIComponent(authError.replace(/\+/g, ' ')), 'err');
+        return;
+      }
+
+      let { data: { session } } = await sb.auth.getSession();
+
+      if (code && !session) {
+        const { data, error } = await sb.auth.exchangeCodeForSession(code);
+        if (error) {
+          showAuthCard('loginForm');
+          showMsg($('loginMsg'), 'No se pudo validar el enlace de recuperación: ' + error.message, 'err');
+          return;
+        }
+        session = data?.session || null;
+      }
+
+      if (code && session) {
         recoveryMode = true;
         showAuthCard('newPasswordForm');
-        showMsg($('newPassMsg'), 'Código verificado. Escribe tu nueva contraseña.', 'ok');
+        showMsg($('newPassMsg'), 'Enlace verificado. Escribe tu nueva contraseña.', 'ok');
         return;
       }
 
@@ -848,12 +986,7 @@
           await forceLogout(true, 'Tu sesión expiró por inactividad. Inicia sesión de nuevo.');
           return;
         }
-        $('loginView').classList.add('hidden');
-        $('appView').classList.remove('hidden');
-        await loadAll();
-        startIdleWatch();
-      } else if (authError) {
-        showMsg($('loginMsg'), decodeURIComponent(authError.replace(/\+/g, ' ')), 'err');
+        await handleMfaGate();
       }
     })();
   </script>
