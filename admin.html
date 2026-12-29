@@ -384,6 +384,12 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
+    function clearAuthUrl() {
+      if (window.history?.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+
     function showMsg(el, text, kind = 'ok') {
       if (!el) return;
       if (typeof kind === 'boolean') kind = kind ? 'err' : 'ok';
@@ -783,9 +789,7 @@
       const { error } = await sb.auth.updateUser({ password: p1 });
       if (error) return showMsg($('newPassMsg'), error.message, 'err');
       $('newPasswordForm').reset();
-      if (window.history?.replaceState) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
+      clearAuthUrl();
       await forceLogout(true, 'Contraseña actualizada. Inicia sesión con tu nueva clave.');
     });
 
@@ -956,6 +960,7 @@
       const code = params.get('code');
 
       if (authError) {
+        clearAuthUrl();
         showAuthCard('loginForm');
         showMsg($('loginMsg'), decodeURIComponent(authError.replace(/\+/g, ' ')), 'err');
         return;
@@ -965,15 +970,21 @@
 
       if (code && !session) {
         const { data, error } = await sb.auth.exchangeCodeForSession(code);
+        clearAuthUrl();
         if (error) {
           showAuthCard('loginForm');
-          showMsg($('loginMsg'), 'No se pudo validar el enlace de recuperación: ' + error.message, 'err');
+          const isPkce = /code verifier/i.test(error.message);
+          const friendlyMsg = isPkce
+            ? 'Este enlace de recuperación debe abrirse en el mismo navegador donde lo solicitaste. Usa "¿Olvidaste tu contraseña?" o "Ya tengo un código" para pedir uno nuevo.'
+            : 'No se pudo validar el enlace de recuperación: ' + error.message;
+          showMsg($('loginMsg'), friendlyMsg, 'err');
           return;
         }
         session = data?.session || null;
       }
 
       if (code && session) {
+        clearAuthUrl();
         recoveryMode = true;
         showAuthCard('newPasswordForm');
         showMsg($('newPassMsg'), 'Enlace verificado. Escribe tu nueva contraseña.', 'ok');
