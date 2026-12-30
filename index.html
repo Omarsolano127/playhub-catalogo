@@ -374,16 +374,7 @@
     .card-title { font-size: 1.04rem; font-weight: 800; }
     .card-desc { font-size: .84rem; font-weight: 500; color: var(--muted); line-height: 1.45; flex: 1; }
 
-    .edition-switch {
-      display: grid; grid-template-columns: 1fr 1fr;
-      background: #080b18; border: 1px solid var(--card-border);
-      border-radius: 10px; padding: 3px; gap: 3px;
-    }
-    .edition-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 8px 8px; min-height: 36px; border-radius: 8px; font-size: .78rem; font-weight: 700; cursor: pointer;
-    }
-    .edition-btn.active { background: rgba(0, 242, 254, 0.16); color: var(--cyan); border: 1px solid rgba(0, 242, 254, 0.45); }
+
 
     .price-box { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 2px; }
     .price-label { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
@@ -428,6 +419,64 @@
       padding: 12px 16px 15px; color: var(--muted); font-size: .86rem; font-weight: 500;
       line-height: 1.58; border-top: 1px solid rgba(30, 39, 73, 0.55); white-space: pre-line;
     }
+
+
+    /* Modal de detalle de producto */
+    .prod-backdrop {
+      position: fixed; inset: 0; z-index: 130;
+      background: rgba(3, 5, 14, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .prod-backdrop.open { display: flex; }
+    .prod-modal {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid rgba(0, 242, 254, 0.38);
+      border-radius: 20px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+    .prod-hero {
+      position: relative; aspect-ratio: 16 / 9; max-height: 270px; width: 100%;
+      background: #10162f; overflow: hidden;
+    }
+    .prod-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .prod-hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top, var(--card) 0%, rgba(15,20,40,0.15) 60%, transparent 100%);
+    }
+    .prod-close {
+      position: absolute; top: 12px; right: 12px; z-index: 3;
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(7,9,20,0.78);
+      color: var(--text); font-size: 1.2rem; font-weight: 800; cursor: pointer;
+    }
+    .prod-body { padding: 4px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .prod-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .prod-cat { font-size: .72rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: .6px; }
+    .prod-title { font-size: 1.35rem; font-weight: 900; line-height: 1.2; margin-top: 2px; }
+    .prod-desc { color: var(--muted); font-size: .88rem; line-height: 1.55; }
+    .prod-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #080b18; border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 4px;
+    }
+    .prod-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 10px 12px; border-radius: 9px; font-size: .84rem; font-weight: 800; cursor: pointer;
+    }
+    .prod-tab.active {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #070914;
+    }
+    .prod-tab:disabled { opacity: .45; cursor: not-allowed; }
+    .prod-panel {
+      background: #0a0f22; border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .prod-panel-label { font-size: .72rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: .5px; }
+    .prod-panel-price { font-size: 1.5rem; font-weight: 900; color: var(--text); }
+    .prod-panel-note { font-size: .82rem; color: var(--muted); line-height: 1.45; }
+    .prod-footer { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-top: 4px; }
+    .prod-footer .btn-wa { flex: 1; min-width: 220px; }
 
     /* Footer & Legal */
     .site-footer {
@@ -564,6 +613,9 @@
       .faq-question { font-size: .86rem; padding: 12px 13px; min-height: 48px; }
       .faq-answer { font-size: .82rem; padding: 10px 13px 13px; }
 
+      .prod-body { padding: 4px 14px 16px; }
+      .prod-title { font-size: 1.12rem; }
+      .prod-panel-price { font-size: 1.25rem; }
       .site-footer { padding: 18px 14px 24px; }
       .cookie-banner { left: 12px; right: 74px; max-width: none; bottom: calc(14px + var(--safe-bottom)); padding: 10px 12px; }
       .wa-float span { display: none; }
@@ -715,6 +767,41 @@
     </svg>
     <span>¿Dudas? Escríbenos</span>
   </a>
+
+
+  <div id="productBackdrop" class="prod-backdrop" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
+    <div class="prod-modal">
+      <div class="prod-hero">
+        <img id="prodModalImg" src="" alt="" />
+        <button id="prodModalClose" class="prod-close" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="prod-body">
+        <div class="prod-head">
+          <div>
+            <div id="prodModalCat" class="prod-cat"></div>
+            <h2 id="prodModalTitle" class="prod-title"></h2>
+          </div>
+          <div class="currency-toggle" role="group" aria-label="Moneda en modal">
+            <button id="modalBtnUSD" class="currency-btn active" type="button">USD</button>
+            <button id="modalBtnBS" class="currency-btn" type="button">Bs.</button>
+          </div>
+        </div>
+        <p id="prodModalDesc" class="prod-desc"></p>
+        <div id="prodModalTabs" class="prod-tabs" role="tablist">
+          <button id="tabPrimary" class="prod-tab active" type="button" role="tab" data-tab="PRI">Cuenta Principal</button>
+          <button id="tabSecondary" class="prod-tab" type="button" role="tab" data-tab="SEC">Cuenta Secundaria</button>
+        </div>
+        <div class="prod-panel">
+          <div id="prodPanelLabel" class="prod-panel-label">Cuenta Principal</div>
+          <div id="prodPanelPrice" class="prod-panel-price">$0.00</div>
+          <div id="prodPanelNote" class="prod-panel-note"></div>
+        </div>
+        <div class="prod-footer">
+          <a id="prodModalWa" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
@@ -943,31 +1030,23 @@
     }
 
     function createCardHtml(p) {
-      const hasPhone = Boolean(normalizePhone(contactConfig.whatsapp));
       const key = String(p.id || p.name);
       const cat = CATEGORY_LABELS[p.category] || p.category;
       const offer = isOfferProduct(p);
-      const showSwitch = isConsoleCategory(p);
-      const ed = selectedEdition[key] || 'PRI';
-      const active = getActivePrice(p);
+      const hasPrimary = p.price_primary != null && Number(p.price_primary) > 0;
+      const hasSecondary = isConsoleCategory(p) && p.price_secondary != null && Number(p.price_secondary) > 0;
+      const baseAmount = hasPrimary ? Number(p.price_primary) : (hasSecondary ? Number(p.price_secondary) : 0);
+      const label = isConsoleCategory(p)
+        ? (hasPrimary ? 'Principal desde' : 'Secundaria desde')
+        : (offer ? 'Precio de oferta' : 'Precio');
       const comparePrice = Number(p.compare_at_price || 0);
-      const oldPriceHtml = (active.inStock && ed === 'PRI' && comparePrice > active.amount) ? `<span class="price-old">${formatPrice(comparePrice)}</span>` : '';
-      const switchHtml = showSwitch ? `
-        <div class="edition-switch" role="group" aria-label="Tipo de cuenta">
-          <button type="button" class="edition-btn ${ed === 'PRI' ? 'active' : ''}" data-key="${key}" data-ed="PRI">Principal</button>
-          <button type="button" class="edition-btn ${ed === 'SEC' ? 'active' : ''}" data-key="${key}" data-ed="SEC">Secundaria</button>
-        </div>` : '';
-      const priceDisplay = active.inStock ? `${oldPriceHtml}${formatPrice(active.amount)}` : `<span class="price-out">Sin stock</span>`;
-      const waLabel = active.inStock ? 'Pedir ahora' : 'Consultar disponibilidad';
+      const oldPriceHtml = (hasPrimary && comparePrice > baseAmount) ? `<span class="price-old">${formatPrice(comparePrice)}</span>` : '';
       const loaderHtml = p.image_url ? `<div class="media-loader" aria-hidden="true"><span></span><span></span><span></span></div>` : '';
       const imgHtml = p.image_url ? `<img class="card-img" src="${p.image_url}" alt="${p.name}" loading="lazy" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#4f5d8c;font-weight:800;padding:12px;text-align:center;">${p.name}</div>`;
       const hlClass = highlightedKey === key ? 'highlight-card' : '';
-      const waBtnHtml = hasPhone
-        ? `<a class="btn-wa ${active.inStock ? '' : 'is-out'}" href="${buildWhatsAppUrl(p)}" target="_blank" rel="noopener noreferrer">${waLabel}</a>`
-        : `<a class="btn-wa is-out" href="${contactConfig.instagram || '#catalogo'}" target="_blank" rel="noopener noreferrer">Consultar por DM</a>`;
 
       return `
-        <article class="card ${offer ? 'is-offer' : ''} ${hlClass}" data-key="${key}">
+        <article class="card ${offer ? 'is-offer' : ''} ${hlClass}" data-key="${key}" style="cursor:pointer;">
           <div class="card-img-wrap ${p.image_url ? 'is-loading-media' : ''}">
             ${loaderHtml}
             ${imgHtml}
@@ -977,17 +1056,132 @@
           <div class="card-body">
             <div class="card-title">${p.name}</div>
             <div class="card-desc">${p.description || ''}</div>
-            ${switchHtml}
             <div class="price-box">
               <div>
-                <div class="price-label">${!active.inStock ? 'Disponibilidad' : (offer ? 'Precio de oferta' : 'Precio')}</div>
-                <div class="price-val">${priceDisplay}</div>
+                <div class="price-label">${label}</div>
+                <div class="price-val">${oldPriceHtml}${formatPrice(baseAmount)}</div>
               </div>
               <span class="curr-pill">${currency === 'USD' ? 'USD' : 'Bs.'}</span>
             </div>
-            <div class="actions">${waBtnHtml}</div>
           </div>
         </article>`;
+    }
+
+    let modalProduct = null;
+    let modalTab = 'PRI';
+
+    function syncCurrencyButtons() {
+      const isUsd = currency === 'USD';
+      ['btnUSD', 'modalBtnUSD'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', isUsd);
+      });
+      ['btnBS', 'modalBtnBS'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', !isUsd);
+      });
+    }
+
+    function renderProductModal() {
+      const p = modalProduct;
+      if (!p) return;
+      syncCurrencyButtons();
+      const isConsole = isConsoleCategory(p);
+      const hasPrimary = p.price_primary != null && Number(p.price_primary) > 0;
+      const hasSecondary = isConsole && p.price_secondary != null && Number(p.price_secondary) > 0;
+
+      const tabsEl = document.getElementById('prodModalTabs');
+      const tabPri = document.getElementById('tabPrimary');
+      const tabSec = document.getElementById('tabSecondary');
+      if (tabsEl) tabsEl.style.display = isConsole ? 'grid' : 'none';
+      if (tabPri) {
+        tabPri.classList.toggle('active', modalTab === 'PRI');
+        tabPri.disabled = !hasPrimary;
+      }
+      if (tabSec) {
+        tabSec.classList.toggle('active', modalTab === 'SEC');
+        tabSec.disabled = !hasSecondary;
+      }
+
+      const activeTab = (!isConsole || modalTab === 'PRI') ? 'PRI' : 'SEC';
+      const labelEl = document.getElementById('prodPanelLabel');
+      const priceEl = document.getElementById('prodPanelPrice');
+      const noteEl = document.getElementById('prodPanelNote');
+      const waEl = document.getElementById('prodModalWa');
+
+      const cat = CATEGORY_LABELS[p.category] || p.category;
+      const phone = normalizePhone(contactConfig.whatsapp);
+
+      if (activeTab === 'PRI') {
+        if (labelEl) labelEl.textContent = isConsole ? 'Cuenta Principal' : 'Precio único';
+        if (hasPrimary) {
+          const amt = Number(p.price_primary);
+          const cmp = Number(p.compare_at_price || 0);
+          priceEl.innerHTML = (cmp > amt ? `<span class="price-old">${formatPrice(cmp)}</span>` : '') + formatPrice(amt);
+          noteEl.textContent = isConsole
+            ? 'Descargas desde la cuenta asignada y juegas en tu perfil personal (conservas trofeos y partidas).'
+            : 'Acceso completo según las condiciones del servicio.';
+          const msg = `Hola Play Hub! Me interesa ${p.name}${isConsole ? ' (Cuenta Principal)' : ''} en ${cat}, precio ${formatPrice(amt)}. ¿Está disponible?`;
+          waEl.href = phone ? buildWhatsAppUrlFromMessage(msg) : (contactConfig.instagram || '#catalogo');
+          waEl.textContent = phone ? 'Pedir por WhatsApp' : 'Consultar por DM';
+          waEl.classList.remove('is-out');
+        } else {
+          priceEl.innerHTML = '<span class="price-out">Sin stock</span>';
+          noteEl.textContent = 'No hay stock disponible en esta modalidad por ahora.';
+          waEl.href = phone ? buildWhatsAppUrlFromMessage(`Hola Play Hub! Consulto disponibilidad de ${p.name} (Cuenta Principal) en ${cat}.`) : (contactConfig.instagram || '#catalogo');
+          waEl.textContent = 'Consultar disponibilidad';
+          waEl.classList.add('is-out');
+        }
+      } else {
+        if (labelEl) labelEl.textContent = 'Cuenta Secundaria';
+        if (hasSecondary) {
+          const amt = Number(p.price_secondary);
+          priceEl.textContent = formatPrice(amt);
+          noteEl.textContent = 'Modalidad más económica: juegas desde el usuario asignado con conexión a internet.';
+          const msg = `Hola Play Hub! Me interesa ${p.name} (Cuenta Secundaria) en ${cat}, precio ${formatPrice(amt)}. ¿Está disponible?`;
+          waEl.href = phone ? buildWhatsAppUrlFromMessage(msg) : (contactConfig.instagram || '#catalogo');
+          waEl.textContent = phone ? 'Pedir por WhatsApp' : 'Consultar por DM';
+          waEl.classList.remove('is-out');
+        } else {
+          priceEl.innerHTML = '<span class="price-out">Sin stock</span>';
+          noteEl.textContent = 'No hay stock disponible para Cuenta Secundaria en este título.';
+          waEl.href = phone ? buildWhatsAppUrlFromMessage(`Hola Play Hub! Consulto disponibilidad de ${p.name} (Cuenta Secundaria) en ${cat}.`) : (contactConfig.instagram || '#catalogo');
+          waEl.textContent = 'Consultar disponibilidad';
+          waEl.classList.add('is-out');
+        }
+      }
+    }
+
+    function openProductModal(key) {
+      const p = allProducts.find(x => String(x.id || x.name) === String(key));
+      if (!p) return;
+      modalProduct = p;
+      const hasPrimary = p.price_primary != null && Number(p.price_primary) > 0;
+      const hasSecondary = isConsoleCategory(p) && p.price_secondary != null && Number(p.price_secondary) > 0;
+      modalTab = hasPrimary ? 'PRI' : (hasSecondary ? 'SEC' : 'PRI');
+
+      document.getElementById('prodModalCat').textContent = `${CATEGORY_LABELS[p.category] || p.category}${p.badge ? ' · ' + p.badge : ''}`;
+      document.getElementById('prodModalTitle').textContent = p.name || '';
+      document.getElementById('prodModalDesc').textContent = p.description || 'Consulta condiciones de entrega y garantía antes de confirmar tu pedido.';
+      const img = document.getElementById('prodModalImg');
+      if (img) {
+        img.src = p.image_url || '';
+        img.style.display = p.image_url ? 'block' : 'none';
+      }
+      renderProductModal();
+      document.getElementById('productBackdrop').classList.add('open');
+    }
+
+    function closeProductModal() {
+      const el = document.getElementById('productBackdrop');
+      if (el) el.classList.remove('open');
+    }
+
+    function bindCardClicks(container) {
+      if (!container) return;
+      container.querySelectorAll('.card[data-key]').forEach(card => {
+        on(card, 'click', () => openProductModal(card.dataset.key));
+      });
     }
 
     function bindEditionSwitches(container) {
@@ -1022,7 +1216,7 @@
             <div class="shelf-row">${items.map(createCardHtml).join('')}</div>
           </section>`;
       }).join('');
-      bindEditionSwitches(container);
+      bindCardClicks(container);
       bindCardLoaders(container);
       container.querySelectorAll('[data-open-cat]').forEach(btn => on(btn, 'click', () => switchView('CATALOG', btn.dataset.openCat)));
     }
@@ -1073,7 +1267,7 @@
         return;
       }
       grid.innerHTML = filtered.map(createCardHtml).join('');
-      bindEditionSwitches(grid);
+      bindCardClicks(grid);
       bindCardLoaders(grid);
     }
 
@@ -1240,10 +1434,25 @@
       on(searchInput, 'focus', () => { if (window.innerWidth <= 768 && currentView === 'HOME') document.body.classList.add('is-searching'); if (searchInput && searchInput.value.trim()) renderSearchDropdown(); });
       on(document.getElementById('searchClear'), 'click', () => { if (!searchInput) return; searchInput.value = ''; highlightedKey = ''; closeSearchDropdown(); if (currentView === 'CATALOG') renderProducts(); searchInput.focus(); });
       on(document, 'click', (e) => { const wrap = document.getElementById('searchWrap'); if (wrap && !wrap.contains(e.target)) closeSearchDropdown(); });
-      on(document, 'keydown', (e) => { if (e.key === 'Escape') { closeSearchDropdown(); closeLegalModal(); } });
+      on(document, 'keydown', (e) => { if (e.key === 'Escape') { closeSearchDropdown(); closeLegalModal(); closeProductModal(); } });
 
-      on(document.getElementById('btnUSD'), 'click', () => { currency = 'USD'; document.getElementById('btnUSD').classList.add('active'); document.getElementById('btnBS').classList.remove('active'); renderBanner(false); renderSearchDropdown(); renderShelves(); renderProducts(); });
-      on(document.getElementById('btnBS'), 'click', () => { currency = 'BS'; document.getElementById('btnBS').classList.add('active'); document.getElementById('btnUSD').classList.remove('active'); renderBanner(false); renderSearchDropdown(); renderShelves(); renderProducts(); });
+      const applyCurrency = (nextCurr) => {
+        currency = nextCurr;
+        syncCurrencyButtons();
+        renderBanner(false);
+        renderSearchDropdown();
+        renderShelves();
+        renderProducts();
+        renderProductModal();
+      };
+      on(document.getElementById('btnUSD'), 'click', () => applyCurrency('USD'));
+      on(document.getElementById('btnBS'), 'click', () => applyCurrency('BS'));
+      on(document.getElementById('modalBtnUSD'), 'click', () => applyCurrency('USD'));
+      on(document.getElementById('modalBtnBS'), 'click', () => applyCurrency('BS'));
+      on(document.getElementById('tabPrimary'), 'click', () => { modalTab = 'PRI'; renderProductModal(); });
+      on(document.getElementById('tabSecondary'), 'click', () => { modalTab = 'SEC'; renderProductModal(); });
+      on(document.getElementById('prodModalClose'), 'click', closeProductModal);
+      on(document.getElementById('productBackdrop'), 'click', (e) => { if (e.target.id === 'productBackdrop') closeProductModal(); });
 
       document.querySelectorAll('.filter-btn').forEach(btn => on(btn, 'click', () => setCategory(btn.dataset.cat, false)));
       on(document.getElementById('offerResetBtn'), 'click', () => setCategory('ALL', false));
