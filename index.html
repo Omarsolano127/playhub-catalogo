@@ -449,9 +449,11 @@
       color: var(--text); font-size: 1.2rem; font-weight: 800; cursor: pointer;
     }
     .prod-body { padding: 4px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .prod-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .prod-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
+    .prod-head-info { flex: 1; min-width: 0; }
+    .prod-head .currency-toggle { flex-shrink: 0; align-self: flex-start; }
     .prod-cat { font-size: .72rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: .6px; }
-    .prod-title { font-size: 1.35rem; font-weight: 900; line-height: 1.2; margin-top: 2px; }
+    .prod-title { font-size: 1.32rem; font-weight: 900; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
     .prod-desc { color: var(--muted); font-size: .88rem; line-height: 1.55; }
     .prod-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -613,8 +615,10 @@
       .faq-question { font-size: .86rem; padding: 12px 13px; min-height: 48px; }
       .faq-answer { font-size: .82rem; padding: 10px 13px 13px; }
 
-      .prod-body { padding: 4px 14px 16px; }
-      .prod-title { font-size: 1.12rem; }
+      .prod-body { padding: 4px 14px 16px; gap: 12px; }
+      .prod-head { gap: 10px; }
+      .prod-title { font-size: 1.04rem; line-height: 1.24; }
+      .prod-head .currency-toggle .currency-btn { padding: 7px 10px; min-height: 34px; font-size: .76rem; }
       .prod-panel-price { font-size: 1.25rem; }
       .site-footer { padding: 18px 14px 24px; }
       .cookie-banner { left: 12px; right: 74px; max-width: none; bottom: calc(14px + var(--safe-bottom)); padding: 10px 12px; }
@@ -777,7 +781,7 @@
       </div>
       <div class="prod-body">
         <div class="prod-head">
-          <div>
+          <div class="prod-head-info">
             <div id="prodModalCat" class="prod-cat"></div>
             <h2 id="prodModalTitle" class="prod-title"></h2>
           </div>
