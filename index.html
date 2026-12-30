@@ -376,13 +376,14 @@
 
 
 
-    .price-box { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 2px; }
+    .price-box { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding-top: 2px; }
+    .price-main { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
     .price-label { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
-    .price-old { font-size: .82rem; color: var(--muted); text-decoration: line-through; margin-right: 6px; font-weight: 500; }
-    .price-val { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .price-old { display: block; font-size: .78rem; color: var(--muted); text-decoration: line-through; font-weight: 500; line-height: 1.15; white-space: nowrap; }
+    .price-val { font-size: 1.28rem; font-weight: 800; color: var(--text); line-height: 1.15; white-space: nowrap; }
     .price-out { color: var(--offer); font-size: 1.02rem; font-weight: 800; }
     .curr-pill {
-      font-size: .72rem; font-weight: 800; color: var(--cyan);
+      font-size: .72rem; font-weight: 800; color: var(--cyan); flex-shrink: 0;
       background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.35);
       padding: 3px 7px; border-radius: 6px;
     }
@@ -594,11 +595,11 @@
       .card-desc { display: none; }
       .edition-switch { padding: 2px; gap: 2px; border-radius: 8px; }
       .edition-btn { min-height: 28px; padding: 5px 4px; font-size: .66rem; border-radius: 6px; }
-      .price-box { margin-top: auto; min-height: 46px; display: flex; align-items: flex-end; }
+      .price-box { margin-top: auto; min-height: 46px; display: flex; align-items: flex-end; gap: 4px; }
       .price-label { font-size: .58rem; }
-      .price-old { font-size: .68rem; }
-      .price-val { font-size: .96rem; }
-      .curr-pill { font-size: .62rem; padding: 2px 5px; }
+      .price-old { font-size: .64rem; line-height: 1.1; }
+      .price-val { font-size: .88rem; line-height: 1.15; letter-spacing: -0.02em; }
+      .curr-pill { display: none; }
       .actions { margin-top: 2px; }
       .btn-wa { width: 100%; min-height: 34px; padding: 7px 8px; font-size: .74rem; border-radius: 8px; }
 
@@ -915,7 +916,7 @@
       });
     }
 
-    function switchView(view, category = null) {
+    function switchView(view, category = null, syncHash = true) {
       currentView = view;
       const homeEl = document.getElementById('homeView');
       const catEl = document.getElementById('catalogView');
@@ -924,11 +925,17 @@
         catEl.classList.remove('hidden');
         if (category) setCategory(category, false);
         else renderProducts();
+        if (syncHash && window.location.hash !== '#catalogo') {
+          history.pushState({ view: 'CATALOG', category: currentCategory }, '', '#catalogo');
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         catEl.classList.add('hidden');
         homeEl.classList.remove('hidden');
         renderShelves();
+        if (syncHash && window.location.hash !== '#inicio') {
+          history.pushState({ view: 'HOME' }, '', '#inicio');
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
@@ -1060,11 +1067,12 @@
           <div class="card-body">
             <div class="card-title">${p.name}</div>
             <div class="price-box">
-              <div>
+              <div class="price-main">
                 <div class="price-label">${label}</div>
-                <div class="price-val">${oldPriceHtml}${formatPrice(baseAmount)}</div>
+                ${oldPriceHtml}
+                <div class="price-val">${formatPrice(baseAmount)}</div>
               </div>
-              <span class="curr-pill">${currency === 'USD' ? 'USD' : 'Bs.'}</span>
+              ${currency === 'USD' ? '<span class="curr-pill">USD</span>' : ''}
             </div>
           </div>
         </article>`;
@@ -1461,6 +1469,20 @@
 
       document.querySelectorAll('.filter-btn').forEach(btn => on(btn, 'click', () => setCategory(btn.dataset.cat, false)));
       on(document.getElementById('offerResetBtn'), 'click', () => setCategory('ALL', false));
+
+      window.addEventListener('hashchange', () => {
+        if (window.location.hash === '#catalogo') {
+          if (currentView !== 'CATALOG') switchView('CATALOG', null, false);
+        } else {
+          if (currentView !== 'HOME') switchView('HOME', null, false);
+        }
+      });
+
+      if (window.location.hash === '#catalogo') {
+        switchView('CATALOG', 'ALL', false);
+      } else if (!window.location.hash) {
+        history.replaceState({ view: 'HOME' }, '', '#inicio');
+      }
 
       loadData();
     });
