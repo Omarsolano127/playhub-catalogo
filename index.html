@@ -69,15 +69,15 @@
       letter-spacing: 0.3px;
     }
     .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       object-fit: cover;
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
     .brand span { color: var(--cyan); }
-    .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .nav a {
       color: var(--muted);
       text-decoration: none;
@@ -88,14 +88,30 @@
       transition: 0.18s ease;
     }
     .nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
-    .rate-pill {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text);
-      background: linear-gradient(135deg, rgba(27, 54, 184, 0.65), rgba(106, 53, 232, 0.65));
+
+    /* Selector USD / Bs. en el header */
+    .currency-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 7px 12px;
       border-radius: 999px;
+      padding: 3px;
+    }
+    .currency-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .currency-toggle button.active {
+      background: linear-gradient(135deg, var(--royal-blue), var(--violet));
+      color: #FFFFFF;
     }
 
     .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
@@ -231,7 +247,7 @@
       border-color: transparent;
     }
 
-    /* Reference-inspired clean grid (minimalist entry card) */
+    /* Grilla limpia */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
@@ -368,7 +384,7 @@
       border: 1px solid var(--border);
     }
 
-    /* Product Detail Modal */
+    /* Modal de detalle del producto */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -437,28 +453,6 @@
       font-size: 1.55rem;
       font-weight: 900;
     }
-    .currency-toggle {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-    .currency-toggle button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 800;
-      font-size: 0.78rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .currency-toggle button.active {
-      background: linear-gradient(135deg, var(--royal-blue), var(--violet));
-      color: #FFFFFF;
-    }
     .edition-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -519,7 +513,10 @@
         <a href="#estanterias">Destacados</a>
         <a href="#catalogo">Catálogo</a>
         <a href="#faq">FAQ</a>
-        <span id="ratePill" class="rate-pill">Tasa: cargando...</span>
+        <div class="currency-toggle" role="group" aria-label="Cambiar moneda">
+          <button id="headerBtnUsd" class="active" type="button">USD</button>
+          <button id="headerBtnBs" type="button">Bs.</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -570,7 +567,7 @@
     <div class="footer-inner">
       <div>
         <strong style="font-family:'Montserrat',sans-serif;">PLAY HUB!</strong>
-        <div style="color:var(--muted);font-size:0.84rem;">Catálogo digital · Precios referenciales en USD y Bs.</div>
+        <div style="color:var(--muted);font-size:0.84rem;">Catálogo digital · Precios en USD y Bs.</div>
       </div>
       <div id="socialLinks" class="social-links"></div>
     </div>
@@ -731,10 +728,11 @@
 
     function renderChrome() {
       const cfg = state.config;
-      $('ratePill').textContent = `Tasa: Bs. ${bsFmt.format(Number(cfg.rate || 1100))} / USD`;
       if (cfg.logo_url) {
         $('brandLogo').src = cfg.logo_url;
         $('brandLogo').style.display = 'block';
+      } else {
+        $('brandLogo').style.display = 'none';
       }
       const waDigits = String(cfg.whatsapp_number || '').replace(/\D+/g, '');
       $('heroWhatsapp').href = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent('Hola Play Hub!, quiero consultar disponibilidad.')}` : '#catalogo';
@@ -791,7 +789,7 @@
         ? `<span class="compare">${formatPrice(p.compare_at_price)}</span>`
         : '';
       $('modalSummaryPrice').innerHTML = `${formatPrice(chosen.price)} ${compareHtml}`;
-      $('modalSummaryNote').textContent = `${chosen.title} · Referencia ${state.currency === 'BS' ? 'en Bs.' : 'en USD'} (Tasa Bs. ${bsFmt.format(Number(state.config.rate || 1100))})`;
+      $('modalSummaryNote').textContent = `${chosen.title} · Precio en ${state.currency === 'BS' ? 'bolívares (Bs.)' : 'dólares (USD)'}`;
 
       const waDigits = String(state.config.whatsapp_number || '').replace(/\D+/g, '');
       const msg = `Hola Play Hub! Quiero pedir: ${p.name} (${chosen.title}) - ${formatPrice(chosen.price, 'USD')} / ${formatPrice(chosen.price, 'BS')}.`;
@@ -802,6 +800,8 @@
       state.currency = cur;
       $('btnUsd').classList.toggle('active', cur === 'USD');
       $('btnBs').classList.toggle('active', cur === 'BS');
+      $('headerBtnUsd').classList.toggle('active', cur === 'USD');
+      $('headerBtnBs').classList.toggle('active', cur === 'BS');
       renderChrome();
       renderHero();
       renderShelves();
@@ -821,6 +821,8 @@
 
     $('btnUsd').addEventListener('click', () => setCurrency('USD'));
     $('btnBs').addEventListener('click', () => setCurrency('BS'));
+    $('headerBtnUsd').addEventListener('click', () => setCurrency('USD'));
+    $('headerBtnBs').addEventListener('click', () => setCurrency('BS'));
     $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; renderCatalog(); });
     $('categoryChips').addEventListener('click', (e) => {
       const btn = e.target.closest('.chip-btn[data-cat]');
