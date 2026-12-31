@@ -80,6 +80,12 @@
       .sidebar-foot { width:100%; flex-direction:row; border:none; padding:0; margin-top:4px; }
       .grid-2,.grid-3 { grid-template-columns:1fr; }
     }
+    .modal-backdrop { position:fixed; inset:0; z-index:90; background:rgba(3,5,14,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:18px; }
+    .modal-card { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:24px; display:flex; flex-direction:column; gap:14px; box-shadow:0 24px 60px rgba(0,0,0,.65); }
+    .modal-card h3 { font-size:1.15rem; font-weight:900; }
+    .modal-card p { font-size:.86rem; color:var(--muted); line-height:1.5; }
+    .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:4px; }
+    .code-input { text-align:center; font-size:1.2rem; letter-spacing:.35em; font-weight:800; }
   </style>
 </head>
 <body>
@@ -371,6 +377,23 @@
         </form>
       </section>
     </main>
+  </div>
+
+  <div id="resetConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
+    <form id="resetConfirmForm" class="modal-card">
+      <div class="brand" style="border:none;padding:0;margin:0;">PLAY <span>HUB!</span> · SEGURIDAD</div>
+      <h3 id="resetConfirmTitle">Confirmar nueva contraseña</h3>
+      <p>¿Confirmas que deseas cambiar la contraseña de tu cuenta de administrador? Si tienes 2FA activa, ingresa el código de 6 dígitos de tu app autenticadora.</p>
+      <div id="resetMfaField" class="hidden">
+        <label for="resetMfaCode">Código autenticador (6 dígitos)</label>
+        <input id="resetMfaCode" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
+      </div>
+      <div id="resetConfirmMsg" class="msg"></div>
+      <div class="modal-actions">
+        <button id="btnCancelResetConfirm" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="btnConfirmResetSave" class="btn btn-ok" type="submit">Confirmar y guardar</button>
+      </div>
+    </form>
   </div>
 
   <script>
@@ -782,17 +805,104 @@
       showAuthCard('newPasswordForm');
     });
 
+    let pendingRecoveryPassword = '';
+    let pendingResetMfaFactorId = null;
+    let pendingResetNeedsMfa = false;
+
+    function closeResetConfirmModal() {
+      pendingRecoveryPassword = '';
+      pendingResetMfaFactorId = null;
+      pendingResetNeedsMfa = false;
+      $('resetMfaCode').value = '';
+      $('resetConfirmMsg').className = 'msg';
+      $('resetConfirmModal').classList.add('hidden');
+    }
+
+    async function getVerifiedTotpFactorId() {
+      const { data: factors, error } = await sb.auth.mfa.listFactors();
+      if (error) throw error;
+      const totp = (factors?.totp || []).find((f) => f.status === 'verified')
+        || (factors?.all || []).find((f) => f.factor_type === 'totp' && f.status === 'verified');
+      return totp ? totp.id : null;
+    }
+
+    $('btnCancelResetConfirm').addEventListener('click', closeResetConfirmModal);
+
     $('newPasswordForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const p1 = $('newPassword').value;
       const p2 = $('newPasswordConfirm').value;
       if (p1.length < 10) return showMsg($('newPassMsg'), 'Usa al menos 10 caracteres.', 'err');
       if (p1 !== p2) return showMsg($('newPassMsg'), 'Las contraseñas no coinciden.', 'err');
-      const { error } = await sb.auth.updateUser({ password: p1 });
-      if (error) return showMsg($('newPassMsg'), error.message, 'err');
-      $('newPasswordForm').reset();
-      clearAuthUrl();
-      await forceLogout(true, 'Contraseña actualizada. Inicia sesión con tu nueva clave.');
+
+      pendingRecoveryPassword = p1;
+      pendingResetNeedsMfa = false;
+      pendingResetMfaFactorId = null;
+
+      try {
+        const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal?.currentLevel !== 'aal2' && aal?.nextLevel === 'aal2') {
+          pendingResetNeedsMfa = true;
+          pendingResetMfaFactorId = await getVerifiedTotpFactorId();
+        }
+      } catch (_) {}
+
+      $('resetMfaField').classList.toggle('hidden', !pendingResetNeedsMfa);
+      $('resetMfaCode').required = pendingResetNeedsMfa;
+      $('resetMfaCode').value = '';
+      $('resetConfirmMsg').className = 'msg';
+      $('resetConfirmModal').classList.remove('hidden');
+      setTimeout(() => (pendingResetNeedsMfa ? $('resetMfaCode') : $('btnConfirmResetSave'))?.focus(), 60);
+    });
+
+    $('resetConfirmForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnConfirmResetSave');
+      btn.disabled = true;
+
+      try {
+        if (pendingResetNeedsMfa) {
+          const code = String($('resetMfaCode').value || '').replace(/\s+/g, '');
+          if (!/^\d{6}$/.test(code)) {
+            return showMsg($('resetConfirmMsg'), 'Ingresa el código numérico de 6 dígitos de tu app autenticadora.', 'err');
+          }
+          const factorId = pendingResetMfaFactorId || await getVerifiedTotpFactorId();
+          if (!factorId) {
+            return showMsg($('resetConfirmMsg'), 'No se encontró un factor 2FA verificado en tu cuenta.', 'err');
+          }
+          const { data: chData, error: chErr } = await sb.auth.mfa.challenge({ factorId });
+          if (chErr) return showMsg($('resetConfirmMsg'), 'Error al iniciar reto 2FA: ' + chErr.message, 'err');
+
+          const { error: verErr } = await sb.auth.mfa.verify({
+            factorId,
+            challengeId: chData.id,
+            code
+          });
+          if (verErr) return showMsg($('resetConfirmMsg'), 'Código 2FA incorrecto o expirado.', 'err');
+        }
+
+        const { error } = await sb.auth.updateUser({ password: pendingRecoveryPassword });
+        if (error) {
+          if (/aal2|mfa/i.test(error.message || '') && !pendingResetNeedsMfa) {
+            pendingResetNeedsMfa = true;
+            pendingResetMfaFactorId = await getVerifiedTotpFactorId();
+            $('resetMfaField').classList.remove('hidden');
+            $('resetMfaCode').required = true;
+            $('resetMfaCode').focus();
+            return showMsg($('resetConfirmMsg'), 'Supabase requiere tu código de 6 dígitos (AAL2) para guardar.', 'warn');
+          }
+          return showMsg($('resetConfirmMsg'), error.message, 'err');
+        }
+
+        closeResetConfirmModal();
+        $('newPasswordForm').reset();
+        clearAuthUrl();
+        await forceLogout(true, 'Contraseña actualizada. Inicia sesión con tu nueva clave.');
+      } catch (err) {
+        showMsg($('resetConfirmMsg'), err?.message || 'Error al confirmar el cambio.', 'err');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     sb.auth.onAuthStateChange((event) => {
