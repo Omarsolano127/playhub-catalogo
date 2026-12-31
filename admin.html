@@ -375,9 +375,9 @@
     const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
     const BUCKET = 'playhub-media';
-    const ADMIN_REDIRECT_URL = 'https://omarsolano127.github.io/playhub-catalogo/admin.html';
+    const ADMIN_REDIRECT_URL = 'https://playhubgamer.com/admin.html';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true }
+      auth: { detectSessionInUrl: true, persistSession: true }
     });
 
     const state = { products: [], banners: [], shelves: [], faqs: [], config: { id: 1, rate: 1100, logo_url: '', whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' } };
@@ -421,6 +421,7 @@
     let activeMfaFactorId = null;
 
     async function handleMfaGate() {
+      if (recoveryMode) return;
       const { data: aal, error: aalErr } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aalErr) {
         showAuthCard('loginForm');
@@ -447,7 +448,6 @@
         return;
       }
 
-      // Primera vez: enrolar nuevo factor TOTP (limpia cualquier intento previo sin verificar)
       const pendingTotp = (factors?.totp || []).filter((f) => f.status !== 'verified');
       for (const f of pendingTotp) {
         try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch (_) {}
@@ -707,7 +707,7 @@
 
     $('btnLogout').addEventListener('click', () => forceLogout(true, 'Sesión cerrada correctamente.'));
 
-    /* ---------- Paso 3: Recuperación segura de contraseña (redirectTo fijo + PKCE + OTP + cooldown) ---------- */
+    /* ---------- Paso 3: Recuperación segura de contraseña (redirectTo fijo + hash/PKCE + OTP + cooldown) ---------- */
     const RESET_COOLDOWN_KEY = 'playhub_reset_last_sent';
     const RESET_COOLDOWN_MS = 60 * 1000;
     let cooldownInterval = null;
@@ -798,6 +798,7 @@
         recoveryMode = true;
         sessionActive = false;
         showAuthCard('newPasswordForm');
+        showMsg($('newPassMsg'), 'Enlace verificado. Escribe tu nueva contraseña.', 'ok');
       }
     });
 
@@ -956,13 +957,24 @@
 
     (async () => {
       const params = new URLSearchParams(window.location.search);
-      const authError = params.get('error_description') || params.get('error');
+      const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const authError = params.get('error_description') || params.get('error') || hashParams.get('error_description') || hashParams.get('error');
       const code = params.get('code');
+      const isHashRecovery = hashParams.get('type') === 'recovery' || Boolean(hashParams.get('access_token'));
 
       if (authError) {
         clearAuthUrl();
         showAuthCard('loginForm');
         showMsg($('loginMsg'), decodeURIComponent(authError.replace(/\+/g, ' ')), 'err');
+        return;
+      }
+
+      if (isHashRecovery) {
+        recoveryMode = true;
+        sessionActive = false;
+        showAuthCard('newPasswordForm');
+        showMsg($('newPassMsg'), 'Enlace verificado. Escribe tu nueva contraseña.', 'ok');
+        await sb.auth.getSession();
         return;
       }
 
