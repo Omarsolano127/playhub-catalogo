@@ -11,7 +11,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#090f2e" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://oytrmpcczpmckgtlwkuo.supabase.co; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://oytrmpcczpmckgtlwkuo.supabase.co https://gfosgmufdfabnimyswuc.supabase.co; base-uri 'self'; form-action 'self';" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -374,8 +374,6 @@
     .card-title { font-size: 1.04rem; font-weight: 800; }
     .card-desc { display: none; }
 
-
-
     .price-box { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding-top: 2px; }
     .price-main { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
     .price-label { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
@@ -420,7 +418,6 @@
       padding: 12px 16px 15px; color: var(--muted); font-size: .86rem; font-weight: 500;
       line-height: 1.58; border-top: 1px solid rgba(30, 39, 73, 0.55); white-space: pre-line;
     }
-
 
     /* Modal de detalle de producto */
     .prod-backdrop {
@@ -781,7 +778,6 @@
     <span>¿Dudas? Escríbenos</span>
   </a>
 
-
   <div id="productBackdrop" class="prod-backdrop" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
     <div class="prod-modal">
       <div class="prod-hero">
@@ -819,6 +815,10 @@
   <script>
     const SUPABASE_URL = 'https://oytrmpcczpmckgtlwkuo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_dd2CjdKU3t0Cor_GtCfWRQ_TceFBfM6';
+
+    // Conexión de solo lectura a la tasa protegida pública de Play Hub! Admin
+    const ADMIN_RATE_URL = 'https://gfosgmufdfabnimyswuc.supabase.co';
+    const ADMIN_RATE_KEY = 'sb_publishable_Tkpg8bTspK2espopyz-JFw_hpNchFLz';
 
     const LEGAL_DOCS = {
       terms: {
@@ -1133,7 +1133,6 @@
 
       const cat = CATEGORY_LABELS[p.category] || p.category;
       const phone = normalizePhone(contactConfig.whatsapp);
-
       const isPreorder = isPreorderProduct(p);
 
       if (activeTab === 'PRI') {
@@ -1222,17 +1221,6 @@
       if (!container) return;
       container.querySelectorAll('.card[data-key]').forEach(card => {
         on(card, 'click', () => openProductModal(card.dataset.key));
-      });
-    }
-
-    function bindEditionSwitches(container) {
-      if (!container) return;
-      container.querySelectorAll('.edition-btn').forEach(btn => {
-        on(btn, 'click', () => {
-          selectedEdition[btn.dataset.key] = btn.dataset.ed;
-          if (currentView === 'HOME') renderShelves();
-          else renderProducts();
-        });
       });
     }
 
@@ -1449,6 +1437,19 @@
         if (prodRes && Array.isArray(prodRes.data) && prodRes.data.length) allProducts = prodRes.data;
         if (faqRes && Array.isArray(faqRes.data) && faqRes.data.length) allFaqs = faqRes.data;
         if (shelfRes && Array.isArray(shelfRes.data) && shelfRes.data.length) allShelves = shelfRes.data;
+
+        // Leer la tasa protegida en tiempo real desde Play Hub! Admin (public_settings)
+        try {
+          const adminSb = window.supabase.createClient(ADMIN_RATE_URL, ADMIN_RATE_KEY);
+          const { data: rateRow } = await adminSb
+            .from('public_settings')
+            .select('daily_rate')
+            .eq('id', 'playhub-rate')
+            .maybeSingle();
+          if (rateRow && rateRow.daily_rate != null) {
+            exchangeRate = normalizeRate(rateRow.daily_rate);
+          }
+        } catch (_) {}
       } catch (_) {}
       renderBanner(false); renderShelves(); renderFaqs(); renderProducts(); startAutoCarousel();
     }
