@@ -691,6 +691,7 @@
       <nav class="quick-nav" id="quickNav" aria-label="Accesos rápidos del catálogo">
         <button class="quick-chip is-catalog" data-cat="ALL" type="button">Catálogo</button>
         <button class="quick-chip is-offer" data-cat="OFFERS" type="button">Ofertas</button>
+        <button class="quick-chip" data-cat="PREVENTA" type="button">Pre-venta</button>
         <button class="quick-chip" data-cat="PS4" type="button">PlayStation 4</button>
         <button class="quick-chip" data-cat="PS5" type="button">PlayStation 5</button>
         <button class="quick-chip" data-cat="PS4_PS5" type="button">PS4 / PS5</button>
@@ -723,6 +724,7 @@
       <div class="filters" id="filters">
         <button class="filter-btn active" data-cat="ALL" type="button">Todos</button>
         <button class="filter-btn offer-tab" data-cat="OFFERS" type="button">Ofertas</button>
+        <button class="filter-btn" data-cat="PREVENTA" type="button">Pre-venta</button>
         <button class="filter-btn" data-cat="PS4" type="button">PS4</button>
         <button class="filter-btn" data-cat="PS5" type="button">PS5</button>
         <button class="filter-btn" data-cat="PS4_PS5" type="button">PS4 / PS5</button>
@@ -871,7 +873,7 @@
       { id: 'demo-netflix', name: 'Netflix Perfil 4K', category: 'Streaming', description: 'Perfil individual protegido con PIN.', badge: '30 Días', price_primary: 4.50, price_secondary: null, image_url: '' }
     ];
 
-    const CATEGORY_LABELS = { PS4: 'PS4', PS5: 'PS5', PS4_PS5: 'PS4 / PS5', Steam: 'Steam', Streaming: 'Streaming' };
+    const CATEGORY_LABELS = { PS4: 'PS4', PS5: 'PS5', PS4_PS5: 'PS4 / PS5', Steam: 'Steam', Streaming: 'Streaming', PREVENTA: 'Pre-venta' };
 
     let sb = null, exchangeRate = 1100, currency = 'USD', currentView = 'HOME', currentCategory = 'ALL';
     let contactConfig = { ...FALLBACK_CONTACTS };
@@ -977,6 +979,9 @@
       const base = Number(p.price_primary || 0);
       if (compare > base && base > 0) return true;
       return /oferta|rebaja|promo|descuento|flash|temporada|precio bajo/.test(String(p.badge || '').toLowerCase());
+    }
+    function isPreorderProduct(p) {
+      return /pre[\s-]?venta|preorder/.test(String(p.badge || '').toLowerCase()) || p.category === 'PREVENTA';
     }
     function normalizeRate(val) {
       if (typeof val === 'number') return Number.isFinite(val) && val > 0 ? val : 1100;
@@ -1221,7 +1226,7 @@
       container.innerHTML = list.map(s => {
         const cat = s.category || 'ALL';
         const limit = Math.max(1, Number(s.item_limit || 6));
-        const items = allProducts.filter(p => cat === 'ALL' ? true : (cat === 'OFFERS' ? isOfferProduct(p) : p.category === cat)).slice(0, limit);
+        const items = allProducts.filter(p => cat === 'ALL' ? true : (cat === 'OFFERS' ? isOfferProduct(p) : (cat === 'PREVENTA' ? isPreorderProduct(p) : p.category === cat))).slice(0, limit);
         if (!items.length) return '';
         const parts = String(s.title || '').trim().split(' ');
         const lastWord = parts.length > 1 ? parts.pop() : '';
@@ -1260,6 +1265,7 @@
       strip.classList.remove('visible', 'steam-mode');
       if (currentCategory === 'OFFERS') { textEl.innerHTML = '<strong>Temporada de precios bajos:</strong> mostrando títulos en oferta o rebaja activa.'; strip.classList.add('visible'); }
       else if (currentCategory === 'Steam') { textEl.innerHTML = '<strong>Catálogo Steam:</strong> mostrando solo juegos etiquetados para PC en Steam.'; strip.classList.add('visible', 'steam-mode'); }
+      else if (currentCategory === 'PREVENTA') { textEl.innerHTML = '<strong>Pre-venta:</strong> mostrando títulos disponibles para reserva anticipada.'; strip.classList.add('visible', 'steam-mode'); }
     }
 
     function setCategory(cat, scrollToGrid = false) {
@@ -1277,7 +1283,7 @@
       if (!grid) return;
       const filtered = allProducts.filter(p => {
         const offer = isOfferProduct(p);
-        return (currentCategory === 'ALL' || (currentCategory === 'OFFERS' && offer) || p.category === currentCategory) && (!q || normalizeText(p.name).includes(q));
+        return (currentCategory === 'ALL' || (currentCategory === 'OFFERS' && offer) || (currentCategory === 'PREVENTA' && isPreorderProduct(p)) || p.category === currentCategory) && (!q || normalizeText(p.name).includes(q));
       });
       if (!filtered.length) {
         grid.innerHTML = currentCategory === 'OFFERS'
@@ -1331,6 +1337,7 @@
     function resolveBannerCategory(rawUrl, ctaLabel) {
       const target = `${rawUrl || ''} ${ctaLabel || ''}`.toLowerCase();
       if (target.includes('#ofertas') || /oferta|rebaja|promo/.test(target)) return 'OFFERS';
+      if (target.includes('#preventa') || /pre[\s-]?venta|preorder/.test(target)) return 'PREVENTA';
       if (target.includes('#steam') || /\bsteam\b|\bpc\b/.test(target)) return 'Steam';
       if (target.includes('#ps4_ps5') || /ps4\s*\/?\s*ps5|consolas/.test(target)) return 'PS4_PS5';
       if (target.includes('#ps5') || /\bps5\b/.test(target)) return 'PS5';
