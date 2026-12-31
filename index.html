@@ -1134,39 +1134,56 @@
       const cat = CATEGORY_LABELS[p.category] || p.category;
       const phone = normalizePhone(contactConfig.whatsapp);
 
+      const isPreorder = isPreorderProduct(p);
+
       if (activeTab === 'PRI') {
-        if (labelEl) labelEl.textContent = isConsole ? 'Cuenta Principal' : 'Precio único';
+        if (labelEl) labelEl.textContent = isPreorder ? 'Reserva de pre-venta' : (isConsole ? 'Cuenta Principal' : 'Precio único');
         if (hasPrimary) {
           const amt = Number(p.price_primary);
           const cmp = Number(p.compare_at_price || 0);
           priceEl.innerHTML = (cmp > amt ? `<span class="price-old">${formatPrice(cmp)}</span>` : '') + formatPrice(amt);
-          noteEl.textContent = isConsole
-            ? 'Descargas desde la cuenta asignada y juegas en tu perfil personal (conservas trofeos y partidas).'
-            : 'Acceso completo según las condiciones del servicio.';
-          const msg = `Hola Play Hub! Me interesa ${p.name}${isConsole ? ' (Cuenta Principal)' : ''} en ${cat}, precio ${formatPrice(amt)}. ¿Está disponible?`;
+          noteEl.textContent = isPreorder
+            ? (isConsole
+                ? 'Reserva anticipada en modalidad Principal: recibirás las instrucciones de activación y entrega al concretar la reserva.'
+                : 'Reserva anticipada: recibirás instrucciones detalladas de entrega y activación al concretar la reserva.')
+            : (isConsole
+                ? 'Descargas desde la cuenta asignada y juegas en tu perfil personal (conservas trofeos y partidas).'
+                : 'Acceso completo según las condiciones del servicio.');
+          const actionWord = isPreorder ? 'reservar en pre-venta' : 'interesa';
+          const msg = isPreorder
+            ? `Hola Play Hub! Quiero reservar en pre-venta ${p.name}${isConsole ? ' (Cuenta Principal)' : ''} en ${cat}, precio ${formatPrice(amt)}. ¿Me indican los pasos?`
+            : `Hola Play Hub! Me ${actionWord} ${p.name}${isConsole ? ' (Cuenta Principal)' : ''} en ${cat}, precio ${formatPrice(amt)}. ¿Está disponible?`;
           waEl.href = phone ? buildWhatsAppUrlFromMessage(msg) : (contactConfig.instagram || '#catalogo');
-          waEl.textContent = phone ? 'Pedir ahora' : 'Consultar por DM';
+          waEl.textContent = phone ? (isPreorder ? 'Reservar ahora' : 'Pedir ahora') : (isPreorder ? 'Reservar por DM' : 'Consultar por DM');
           waEl.classList.remove('is-out');
         } else {
           priceEl.innerHTML = '<span class="price-out">Sin stock</span>';
-          noteEl.textContent = 'No hay stock disponible en esta modalidad por ahora.';
+          noteEl.textContent = isPreorder
+            ? 'Cupos de pre-venta agotados por ahora; consulta para confirmar próxima tanda.'
+            : 'No hay stock disponible en esta modalidad por ahora.';
           waEl.href = phone ? buildWhatsAppUrlFromMessage(`Hola Play Hub! Consulto disponibilidad de ${p.name} (Cuenta Principal) en ${cat}.`) : (contactConfig.instagram || '#catalogo');
           waEl.textContent = 'Consultar disponibilidad';
           waEl.classList.add('is-out');
         }
       } else {
-        if (labelEl) labelEl.textContent = 'Cuenta Secundaria';
+        if (labelEl) labelEl.textContent = isPreorder ? 'Pre-venta · Secundaria' : 'Cuenta Secundaria';
         if (hasSecondary) {
           const amt = Number(p.price_secondary);
           priceEl.textContent = formatPrice(amt);
-          noteEl.textContent = 'Modalidad más económica: juegas desde el usuario asignado con conexión a internet.';
-          const msg = `Hola Play Hub! Me interesa ${p.name} (Cuenta Secundaria) en ${cat}, precio ${formatPrice(amt)}. ¿Está disponible?`;
+          noteEl.textContent = isPreorder
+            ? 'Reserva anticipada en modalidad Secundaria: recibirás instrucciones de acceso y conexión al concretar la reserva.'
+            : 'Modalidad más económica: juegas desde el usuario asignado con conexión a internet.';
+          const msg = isPreorder
+            ? `Hola Play Hub! Quiero reservar en pre-venta ${p.name} (Cuenta Secundaria) en ${cat}, precio ${formatPrice(amt)}. ¿Me indican los pasos?`
+            : `Hola Play Hub! Me interesa ${p.name} (Cuenta Secundaria) en ${cat}, precio ${formatPrice(amt)}. ¿Está disponible?`;
           waEl.href = phone ? buildWhatsAppUrlFromMessage(msg) : (contactConfig.instagram || '#catalogo');
-          waEl.textContent = phone ? 'Pedir ahora' : 'Consultar por DM';
+          waEl.textContent = phone ? (isPreorder ? 'Reservar ahora' : 'Pedir ahora') : (isPreorder ? 'Reservar por DM' : 'Consultar por DM');
           waEl.classList.remove('is-out');
         } else {
           priceEl.innerHTML = '<span class="price-out">Sin stock</span>';
-          noteEl.textContent = 'No hay stock disponible para Cuenta Secundaria en este título.';
+          noteEl.textContent = isPreorder
+            ? 'Sin cupos de pre-venta en modalidad Secundaria por el momento.'
+            : 'No hay stock disponible para Cuenta Secundaria en este título.';
           waEl.href = phone ? buildWhatsAppUrlFromMessage(`Hola Play Hub! Consulto disponibilidad de ${p.name} (Cuenta Secundaria) en ${cat}.`) : (contactConfig.instagram || '#catalogo');
           waEl.textContent = 'Consultar disponibilidad';
           waEl.classList.add('is-out');
