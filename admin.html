@@ -68,11 +68,13 @@
     tr.row-hidden:hover { opacity:.85; background:rgba(20,27,54,.55); }
     tr.row-hidden td:first-child { border-left:3px solid rgba(152,162,195,.55); }
     .thumb { width:64px; height:40px; object-fit:cover; border-radius:7px; background:var(--panel2); }
+    .thumb-rev { width:54px; height:68px; object-fit:cover; object-position:top; border-radius:7px; background:var(--panel2); }
     .badge-on { color:#7bf2a8; font-weight:700; font-size:.76rem; }
     .badge-off { color:#cbd5f5; background:rgba(152,162,195,.16); border:1px dashed rgba(152,162,195,.45); padding:2px 7px; border-radius:999px; font-weight:700; font-size:.72rem; }
     .badge-offer { display:inline-block; margin-top:4px; background:rgba(255,159,28,.16); border:1px solid rgba(255,159,28,.45); color:#ffe0b2; font-size:.68rem; font-weight:800; padding:2px 6px; border-radius:999px; }
     .upload-box { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:6px; }
     .preview-img { width:120px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--border); background:var(--panel2); display:none; }
+    .preview-rev { width:100px; height:125px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); background:var(--panel2); display:none; }
     .check-inline { display:flex; align-items:center; gap:8px; text-transform:none; color:var(--text); font-size:.86rem; cursor:pointer; }
     .check-inline input { width:auto; }
     .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; align-items:center; }
@@ -177,6 +179,7 @@
       <div class="brand">PLAY <span>HUB!</span></div>
       <button class="nav-btn active" data-tab="products">Productos <span id="cntProducts" class="pill">0</span></button>
       <button class="nav-btn" data-tab="banners">Portadas <span id="cntBanners" class="pill">0</span></button>
+      <button class="nav-btn" data-tab="reviews">Reseñas <span id="cntReviews" class="pill">0</span></button>
       <button class="nav-btn" data-tab="contacts">Contactos</button>
       <button class="nav-btn" data-tab="faqs">Preguntas <span id="cntFaqs" class="pill">0</span></button>
       <button class="nav-btn" data-tab="config">Tasa y Logo</button>
@@ -328,6 +331,44 @@
         </div>
       </section>
 
+      <section id="tab-reviews" class="tab-panel hidden">
+        <form id="reviewForm" class="card">
+          <h3 id="reviewFormTitle" style="margin-bottom:14px;">Nueva captura de cliente</h3>
+          <input type="hidden" id="revId" />
+          <div class="grid-2">
+            <div>
+              <label for="revImage">URL de captura</label>
+              <input id="revImage" required placeholder="https://..." />
+              <div class="upload-box">
+                <input id="revFile" type="file" accept="image/*" style="max-width:260px;" />
+                <button id="btnUploadRev" class="btn btn-ghost btn-sm" type="button">Subir a Storage</button>
+                <img id="revPreview" class="preview-rev" alt="Vista previa captura" />
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div><label for="revQuote">Cita corta (opcional)</label><textarea id="revQuote" placeholder="Ej. Entrega rápida y todo funcionando al instante."></textarea></div>
+              <div class="grid-2">
+                <div><label for="revOrder">Orden</label><input id="revOrder" type="number" value="1" /></div>
+                <div style="display:flex;align-items:flex-end;"><label class="check-inline"><input id="revActive" type="checkbox" checked /> Visible en el banner</label></div>
+              </div>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" type="submit">Guardar reseña</button>
+            <button id="btnCancelRev" class="btn btn-ghost" type="button">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Captura</th><th>Cita</th><th>Orden</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="reviewsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-contacts" class="tab-panel hidden">
         <form id="contactsForm" class="card">
           <h3 style="margin-bottom:14px;">Canales de contacto</h3>
@@ -412,7 +453,7 @@
       auth: { detectSessionInUrl: true, persistSession: true }
     });
 
-    const state = { products: [], banners: [], shelves: [], faqs: [], config: { id: 1, rate: 1100, logo_url: '', whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' } };
+    const state = { products: [], banners: [], shelves: [], reviews: [], faqs: [], config: { id: 1, rate: 1100, logo_url: '', whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' } };
     let onlyOffersFilter = false;
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -641,23 +682,26 @@
     }
 
     async function loadAll() {
-      const [p, b, s, f, c] = await Promise.all([
+      const [p, b, s, r, f, c] = await Promise.all([
         sb.from('products').select('*').order('created_at', { ascending: false }),
         sb.from('banners').select('*').order('sort_order', { ascending: true }),
         sb.from('shelves').select('*').order('sort_order', { ascending: true }),
+        sb.from('reviews').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
         sb.from('faqs').select('*').order('sort_order', { ascending: true }),
         sb.from('store_config').select('*').eq('id', 1).maybeSingle()
       ]);
       if (p.error) toast('Productos: ' + p.error.message, true); else state.products = p.data || [];
       if (b.error) toast('Portadas: ' + b.error.message, true); else state.banners = b.data || [];
       if (s.error) toast('Estanterías: ' + s.error.message, true); else state.shelves = s.data || [];
+      if (r.error) toast('Reseñas: ' + r.error.message, true); else state.reviews = r.data || [];
       if (f.error) toast('FAQ: ' + f.error.message, true); else state.faqs = f.data || [];
       if (c.data) state.config = { ...state.config, ...c.data };
 
       $('cntProducts').textContent = state.products.length;
       $('cntBanners').textContent = state.banners.length;
+      $('cntReviews').textContent = state.reviews.length;
       $('cntFaqs').textContent = state.faqs.length;
-      renderProducts(); renderBanners(); renderShelves(); renderFaqs(); fillForms();
+      renderProducts(); renderBanners(); renderShelves(); renderReviews(); renderFaqs(); fillForms();
     }
 
     function fillForms() {
@@ -734,6 +778,24 @@
         </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">Sin estanterías.</td></tr>';
     }
 
+    function renderReviews() {
+      $('reviewsTbody').innerHTML = state.reviews.map((r) => {
+        const isVisible = Boolean(r.active);
+        return `
+        <tr class="${isVisible ? '' : 'row-hidden'}">
+          <td>${r.image_url ? `<img class="thumb-rev" src="${esc(r.image_url)}" alt="Reseña" />` : '-'}</td>
+          <td>${r.quote ? esc(r.quote) : '<span style="color:var(--muted)">Sin cita</span>'}</td>
+          <td>${r.sort_order ?? 1}</td>
+          <td><span class="${isVisible ? 'badge-on' : 'badge-off'}">${isVisible ? 'Visible' : 'Oculta'}</span></td>
+          <td>
+            <button class="btn btn-ghost btn-sm" data-edit-rev="${r.id}">Editar</button>
+            <button class="btn btn-ghost btn-sm" data-toggle-rev="${r.id}">${isVisible ? 'Ocultar' : 'Mostrar'}</button>
+            <button class="btn btn-danger btn-sm" data-del-rev="${r.id}">Borrar</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted)">Sin reseñas cargadas.</td></tr>';
+    }
+
     function renderFaqs() {
       $('faqsTbody').innerHTML = state.faqs.map((f) => `
         <tr>
@@ -750,6 +812,7 @@
     function resetProductForm() { $('prodId').value = ''; $('productFormTitle').textContent = 'Nuevo producto'; $('productForm').reset(); $('prodActive').checked = true; setPreview($('prodPreview'), ''); }
     function resetBannerForm() { $('bannerId').value = ''; $('bannerFormTitle').textContent = 'Nueva portada / banner'; $('bannerForm').reset(); $('bannerOrder').value = 1; $('bannerCtaText').value = 'Pedir ahora'; $('bannerCtaUrl').value = '#whatsapp'; $('bannerActive').checked = true; setPreview($('bannerPreview'), ''); }
     function resetShelfForm() { $('shelfId').value = ''; $('shelfFormTitle').textContent = 'Estanterías de Inicio'; $('shelfForm').reset(); $('shelfLimit').value = 4; $('shelfOrder').value = 1; $('shelfActive').checked = true; }
+    function resetReviewForm() { $('revId').value = ''; $('reviewFormTitle').textContent = 'Nueva captura de cliente'; $('reviewForm').reset(); $('revOrder').value = 1; $('revActive').checked = true; setPreview($('revPreview'), ''); }
     function resetFaqForm() { $('faqId').value = ''; $('faqFormTitle').textContent = 'Nueva pregunta frecuente'; $('faqForm').reset(); $('faqOrder').value = 1; $('faqActive').checked = true; }
 
     /* ---------- Login ---------- */
@@ -956,9 +1019,11 @@
 
     $('btnUploadProd').addEventListener('click', () => uploadFile($('prodFile').files[0], 'products', 'prodImage', 'prodPreview'));
     $('btnUploadBanner').addEventListener('click', () => uploadFile($('bannerFile').files[0], 'banners', 'bannerImage', 'bannerPreview'));
+    $('btnUploadRev').addEventListener('click', () => uploadFile($('revFile').files[0], 'reviews', 'revImage', 'revPreview'));
     $('btnUploadLogo').addEventListener('click', () => uploadFile($('logoFile').files[0], 'brand', 'cfgLogo', 'logoPreview'));
     $('prodImage').addEventListener('input', () => setPreview($('prodPreview'), $('prodImage').value.trim()));
     $('bannerImage').addEventListener('input', () => setPreview($('bannerPreview'), $('bannerImage').value.trim()));
+    $('revImage').addEventListener('input', () => setPreview($('revPreview'), $('revImage').value.trim()));
     $('cfgLogo').addEventListener('input', () => setPreview($('logoPreview'), $('cfgLogo').value.trim()));
 
     $('productForm').addEventListener('submit', async (e) => {
@@ -1075,6 +1140,44 @@
         const { error } = await sb.from('shelves').delete().eq('id', t.dataset.delShelf);
         if (error) return toast(error.message, true);
         toast('Estantería borrada.'); await loadAll();
+      }
+    });
+
+    $('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        image_url: $('revImage').value.trim(),
+        quote: $('revQuote').value.trim() || null,
+        sort_order: Number($('revOrder').value || 1),
+        active: $('revActive').checked
+      };
+      if (!payload.image_url) return toast('Sube o pega la URL de la captura.', true);
+      const id = $('revId').value;
+      const { error } = id ? await sb.from('reviews').update(payload).eq('id', id) : await sb.from('reviews').insert(payload);
+      if (error) return toast(error.message, true);
+      toast(id ? 'Reseña actualizada.' : 'Reseña agregada.');
+      resetReviewForm(); await loadAll();
+    });
+    $('btnCancelRev').addEventListener('click', resetReviewForm);
+    $('reviewsTbody').addEventListener('click', async (e) => {
+      const t = e.target;
+      if (t.dataset.editRev) {
+        const r = state.reviews.find((x) => String(x.id) === t.dataset.editRev);
+        if (!r) return;
+        $('revId').value = r.id; $('reviewFormTitle').textContent = 'Editar captura de cliente';
+        $('revImage').value = r.image_url || ''; $('revQuote').value = r.quote || '';
+        $('revOrder').value = r.sort_order ?? 1; $('revActive').checked = Boolean(r.active);
+        setPreview($('revPreview'), r.image_url || ''); scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (t.dataset.toggleRev) {
+        const r = state.reviews.find((x) => String(x.id) === t.dataset.toggleRev);
+        if (!r) return;
+        const { error } = await sb.from('reviews').update({ active: !r.active }).eq('id', r.id);
+        if (error) return toast(error.message, true);
+        toast('Visibilidad de reseña actualizada.'); await loadAll();
+      } else if (t.dataset.delRev && confirm('¿Borrar esta reseña?')) {
+        const { error } = await sb.from('reviews').delete().eq('id', t.dataset.delRev);
+        if (error) return toast(error.message, true);
+        toast('Reseña borrada.'); await loadAll();
       }
     });
 
