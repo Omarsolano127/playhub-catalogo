@@ -414,6 +414,16 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
+    function isProductOnOffer(p) {
+      if (!p) return false;
+      if (Boolean(p.is_offer)) return true;
+      const badge = String(p.badge || '').trim().toLowerCase();
+      if (badge.includes('oferta')) return true;
+      const compareAt = p.compare_at_price != null ? Number(p.compare_at_price) : null;
+      const primary = p.price_primary != null ? Number(p.price_primary) : null;
+      return compareAt != null && primary != null && !Number.isNaN(compareAt) && !Number.isNaN(primary) && compareAt > primary;
+    }
+
     function clearAuthUrl() {
       if (window.history?.replaceState) {
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -661,7 +671,7 @@
     function renderProducts() {
       const q = $('prodSearch').value.trim().toLowerCase();
       const cat = $('prodFilterCat').value;
-      const offerCount = state.products.filter((p) => Boolean(p.is_offer)).length;
+      const offerCount = state.products.filter(isProductOnOffer).length;
       $('cntOffers').textContent = offerCount;
       $('btnFilterOffers').classList.toggle('active', onlyOffersFilter);
       $('btnFilterOffers').setAttribute('aria-pressed', String(onlyOffersFilter));
@@ -669,13 +679,13 @@
 
       const rows = state.products.filter((p) =>
         (cat === 'ALL' || p.category === cat)
-        && (!onlyOffersFilter || Boolean(p.is_offer))
+        && (!onlyOffersFilter || isProductOnOffer(p))
         && (!q || String(p.name || '').toLowerCase().includes(q))
       );
       $('productsTbody').innerHTML = rows.map((p) => `
         <tr>
           <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}" alt="" />` : '-'}</td>
-          <td><strong>${esc(p.name)}</strong>${p.badge ? `<br><small style="color:var(--muted)">${esc(p.badge)}</small>` : ''}${p.is_offer ? `<br><span class="badge-offer">OFERTA</span>` : ''}</td>
+          <td><strong>${esc(p.name)}</strong>${p.badge ? `<br><small style="color:var(--muted)">${esc(p.badge)}</small>` : ''}${isProductOnOffer(p) ? `<br><span class="badge-offer">OFERTA</span>` : ''}</td>
           <td>${esc(p.category)}</td>
           <td>$${Number(p.price_primary || 0).toFixed(2)}</td>
           <td>${p.price_secondary != null ? '$' + Number(p.price_secondary).toFixed(2) : '—'}</td>
@@ -972,7 +982,7 @@
       const q = $('prodSearch').value.trim().toLowerCase();
       const cat = $('prodFilterCat').value;
       const targets = state.products.filter((p) =>
-        Boolean(p.is_offer)
+        isProductOnOffer(p)
         && (!onlyOffersFilter || (cat === 'ALL' || p.category === cat))
         && (!onlyOffersFilter || !q || String(p.name || '').toLowerCase().includes(q))
       );
