@@ -35,6 +35,7 @@
     .btn:disabled { opacity:.55; cursor:not-allowed; }
     .btn-primary { background:linear-gradient(135deg,var(--cyan),var(--violet)); color:#070914; }
     .btn-ghost { background:var(--panel2); color:var(--text); border:1px solid var(--border); }
+    .btn-offer.active { background:rgba(255,159,28,.2); color:#ffe0b2; border-color:var(--offer); }
     .btn-ok { background:var(--ok); color:#052211; }
     .btn-danger { background:rgba(255,89,94,.16); color:#ff9ea1; border:1px solid rgba(255,89,94,.45); }
     .btn-sm { padding:7px 11px; font-size:.78rem; border-radius:8px; }
@@ -66,11 +67,12 @@
     .thumb { width:64px; height:40px; object-fit:cover; border-radius:7px; background:var(--panel2); }
     .badge-on { color:#7bf2a8; font-weight:700; font-size:.76rem; }
     .badge-off { color:var(--muted); font-weight:700; font-size:.76rem; }
+    .badge-offer { display:inline-block; margin-top:4px; background:rgba(255,159,28,.16); border:1px solid rgba(255,159,28,.45); color:#ffe0b2; font-size:.68rem; font-weight:800; padding:2px 6px; border-radius:999px; }
     .upload-box { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:6px; }
     .preview-img { width:120px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--border); background:var(--panel2); display:none; }
     .check-inline { display:flex; align-items:center; gap:8px; text-transform:none; color:var(--text); font-size:.86rem; cursor:pointer; }
     .check-inline input { width:auto; }
-    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; align-items:center; }
     .toolbar input,.toolbar select { max-width:260px; }
     @media (max-width:860px) {
       .app { grid-template-columns:1fr; }
@@ -240,6 +242,8 @@
               <option value="ALL">Todas las categorías</option><option value="PS4">PS4</option><option value="PS5">PS5</option>
               <option value="PS4_PS5">PS4 / PS5</option><option value="Steam">Steam</option><option value="Streaming">Streaming</option>
             </select>
+            <button id="btnFilterOffers" class="btn btn-ghost btn-offer btn-sm" type="button" aria-pressed="false">Solo ofertas <span id="cntOffers" class="pill">0</span></button>
+            <button id="btnClearOffers" class="btn btn-danger btn-sm hidden" type="button">Quitar ofertas</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -406,6 +410,7 @@
     });
 
     const state = { products: [], banners: [], shelves: [], faqs: [], config: { id: 1, rate: 1100, logo_url: '', whatsapp_number: '', instagram_url: '', facebook_url: '', tiktok_url: '' } };
+    let onlyOffersFilter = false;
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
@@ -656,11 +661,21 @@
     function renderProducts() {
       const q = $('prodSearch').value.trim().toLowerCase();
       const cat = $('prodFilterCat').value;
-      const rows = state.products.filter((p) => (cat === 'ALL' || p.category === cat) && (!q || String(p.name || '').toLowerCase().includes(q)));
+      const offerCount = state.products.filter((p) => Boolean(p.is_offer)).length;
+      $('cntOffers').textContent = offerCount;
+      $('btnFilterOffers').classList.toggle('active', onlyOffersFilter);
+      $('btnFilterOffers').setAttribute('aria-pressed', String(onlyOffersFilter));
+      $('btnClearOffers').classList.toggle('hidden', offerCount === 0);
+
+      const rows = state.products.filter((p) =>
+        (cat === 'ALL' || p.category === cat)
+        && (!onlyOffersFilter || Boolean(p.is_offer))
+        && (!q || String(p.name || '').toLowerCase().includes(q))
+      );
       $('productsTbody').innerHTML = rows.map((p) => `
         <tr>
           <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}" alt="" />` : '-'}</td>
-          <td><strong>${esc(p.name)}</strong>${p.badge ? `<br><small style="color:var(--muted)">${esc(p.badge)}</small>` : ''}</td>
+          <td><strong>${esc(p.name)}</strong>${p.badge ? `<br><small style="color:var(--muted)">${esc(p.badge)}</small>` : ''}${p.is_offer ? `<br><span class="badge-offer">OFERTA</span>` : ''}</td>
           <td>${esc(p.category)}</td>
           <td>$${Number(p.price_primary || 0).toFixed(2)}</td>
           <td>${p.price_secondary != null ? '$' + Number(p.price_secondary).toFixed(2) : '—'}</td>
@@ -670,7 +685,7 @@
             <button class="btn btn-ghost btn-sm" data-toggle-prod="${p.id}">${p.active ? 'Ocultar' : 'Mostrar'}</button>
             <button class="btn btn-danger btn-sm" data-del-prod="${p.id}">Borrar</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Sin productos.</td></tr>';
+        </tr>`).join('') || `<tr><td colspan="7" style="color:var(--muted)">${onlyOffersFilter ? 'Sin productos en oferta.' : 'Sin productos.'}</td></tr>`;
     }
 
     function renderBanners() {
@@ -949,6 +964,30 @@
     $('btnCancelProd').addEventListener('click', resetProductForm);
     $('prodSearch').addEventListener('input', renderProducts);
     $('prodFilterCat').addEventListener('change', renderProducts);
+    $('btnFilterOffers').addEventListener('click', () => {
+      onlyOffersFilter = !onlyOffersFilter;
+      renderProducts();
+    });
+    $('btnClearOffers').addEventListener('click', async () => {
+      const q = $('prodSearch').value.trim().toLowerCase();
+      const cat = $('prodFilterCat').value;
+      const targets = state.products.filter((p) =>
+        Boolean(p.is_offer)
+        && (!onlyOffersFilter || (cat === 'ALL' || p.category === cat))
+        && (!onlyOffersFilter || !q || String(p.name || '').toLowerCase().includes(q))
+      );
+      if (!targets.length) return toast('No hay ofertas para quitar.');
+      if (!confirm(`¿Quitar la etiqueta de oferta a ${targets.length} producto(s)?`)) return;
+
+      const btn = $('btnClearOffers');
+      btn.disabled = true;
+      const ids = targets.map((p) => p.id);
+      const { error } = await sb.from('products').update({ is_offer: false }).in('id', ids);
+      btn.disabled = false;
+      if (error) return toast('Error al quitar ofertas: ' + error.message, true);
+      toast(`Oferta quitada a ${targets.length} producto(s).`);
+      await loadAll();
+    });
 
     $('productsTbody').addEventListener('click', async (e) => {
       const t = e.target;
