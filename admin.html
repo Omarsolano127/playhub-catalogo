@@ -64,9 +64,12 @@
     table { width:100%; border-collapse:collapse; font-size:.85rem; }
     th,td { padding:10px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
     th { color:var(--muted); font-size:.74rem; text-transform:uppercase; letter-spacing:.5px; }
+    tr.row-hidden { opacity:.48; background:rgba(7,9,20,.45); transition:opacity .18s ease, background .18s ease; }
+    tr.row-hidden:hover { opacity:.85; background:rgba(20,27,54,.55); }
+    tr.row-hidden td:first-child { border-left:3px solid rgba(152,162,195,.55); }
     .thumb { width:64px; height:40px; object-fit:cover; border-radius:7px; background:var(--panel2); }
     .badge-on { color:#7bf2a8; font-weight:700; font-size:.76rem; }
-    .badge-off { color:var(--muted); font-weight:700; font-size:.76rem; }
+    .badge-off { color:#cbd5f5; background:rgba(152,162,195,.16); border:1px dashed rgba(152,162,195,.45); padding:2px 7px; border-radius:999px; font-weight:700; font-size:.72rem; }
     .badge-offer { display:inline-block; margin-top:4px; background:rgba(255,159,28,.16); border:1px solid rgba(255,159,28,.45); color:#ffe0b2; font-size:.68rem; font-weight:800; padding:2px 6px; border-radius:999px; }
     .upload-box { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:6px; }
     .preview-img { width:120px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--border); background:var(--panel2); display:none; }
@@ -682,20 +685,23 @@
         && (!onlyOffersFilter || isProductOnOffer(p))
         && (!q || String(p.name || '').toLowerCase().includes(q))
       );
-      $('productsTbody').innerHTML = rows.map((p) => `
-        <tr>
+      $('productsTbody').innerHTML = rows.map((p) => {
+        const isVisible = Boolean(p.active);
+        return `
+        <tr class="${isVisible ? '' : 'row-hidden'}">
           <td>${p.image_url ? `<img class="thumb" src="${esc(p.image_url)}" alt="" />` : '-'}</td>
           <td><strong>${esc(p.name)}</strong>${p.badge ? `<br><small style="color:var(--muted)">${esc(p.badge)}</small>` : ''}${isProductOnOffer(p) ? `<br><span class="badge-offer">OFERTA</span>` : ''}</td>
           <td>${esc(p.category)}</td>
           <td>$${Number(p.price_primary || 0).toFixed(2)}</td>
           <td>${p.price_secondary != null ? '$' + Number(p.price_secondary).toFixed(2) : '—'}</td>
-          <td><span class="${p.active ? 'badge-on' : 'badge-off'}">${p.active ? 'Visible' : 'Oculto'}</span></td>
+          <td><span class="${isVisible ? 'badge-on' : 'badge-off'}">${isVisible ? 'Visible' : 'Oculto'}</span></td>
           <td>
             <button class="btn btn-ghost btn-sm" data-edit-prod="${p.id}">Editar</button>
-            <button class="btn btn-ghost btn-sm" data-toggle-prod="${p.id}">${p.active ? 'Ocultar' : 'Mostrar'}</button>
+            <button class="btn btn-ghost btn-sm" data-toggle-prod="${p.id}">${isVisible ? 'Ocultar' : 'Mostrar'}</button>
             <button class="btn btn-danger btn-sm" data-del-prod="${p.id}">Borrar</button>
           </td>
-        </tr>`).join('') || `<tr><td colspan="7" style="color:var(--muted)">${onlyOffersFilter ? 'Sin productos en oferta.' : 'Sin productos.'}</td></tr>`;
+        </tr>`;
+      }).join('') || `<tr><td colspan="7" style="color:var(--muted)">${onlyOffersFilter ? 'Sin productos en oferta.' : 'Sin productos.'}</td></tr>`;
     }
 
     function renderBanners() {
